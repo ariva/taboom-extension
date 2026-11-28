@@ -10,7 +10,7 @@ import { openMenuAtCursor } from "./row-menu-keys.ts";
 import { filterBar, listEl, searchInput } from "../foundation/elements.ts";
 import { isPopoverOpen } from "../history/history-nav.ts";
 import { render } from "../foundation/scheduler.ts";
-import { state } from "../foundation/state.ts";
+import { CURSOR_HEADER, HEADER_STOPS, state } from "../foundation/state.ts";
 import { clearSearch, setFilter } from "./toolbar-events.ts";
 
 const HEADER_KEYS = new Set(["ArrowLeft", "ArrowRight", " ", "Enter"]);
@@ -43,13 +43,13 @@ export function initKeyboardNav(): void {
         return;
       }
       event.preventDefault();
-      // the stops in the order shown: group headers and rows (a folded group is its header alone).
+      // the stops in the order shown: group headers, tab-group lines and rows (a folded group is its header alone).
       // A lone group's header is one too: nothing to fold, but Space ticks the whole list from it
-      const stops = [...listEl.querySelectorAll<HTMLElement>(".group-header, .row")];
+      const stops = [...listEl.querySelectorAll<HTMLElement>(`${HEADER_STOPS}, .row`)];
       if (stops.length === 0) {
         return;
       }
-      const current = listEl.querySelector<HTMLElement>(".group-header.cursor, .row.cursor");
+      const current = listEl.querySelector<HTMLElement>(`${CURSOR_HEADER}, .row.cursor`);
       const at = current ? stops.indexOf(current) : -1;
       // Up from the first stop is the way back to the search; with a query its first result keeps
       // the cursor, as while typing (Enter opens it)
@@ -62,7 +62,7 @@ export function initKeyboardNav(): void {
           : stops[event.key === "ArrowDown" ? Math.min(at + 1, stops.length - 1) : at - 1];
       // move the cursor class directly — a full render per keypress is ~90ms on big lists
       current?.classList.remove("cursor");
-      const onHeader = next?.classList.contains("group-header") === true;
+      const onHeader = next?.matches(HEADER_STOPS) === true;
       state.cursorGroup = onHeader ? (next?.dataset.groupKey ?? null) : null;
       state.cursor = next && !onHeader ? [...listEl.querySelectorAll(".row")].indexOf(next) : -1;
       next?.classList.add("cursor");
@@ -83,7 +83,7 @@ export function initKeyboardNav(): void {
     const ownKeys = closest(event.target, "input, textarea, select, button, a, [contenteditable], [role], dialog");
     const listKeys = keyboardNav && !modified && ownKeys === null;
     // the cursor on a group header: its keys do what its own click and checkbox do
-    const cursorHeader = state.cursorGroup === null ? null : listEl.querySelector<HTMLElement>(".group-header.cursor");
+    const cursorHeader = state.cursorGroup === null ? null : listEl.querySelector<HTMLElement>(CURSOR_HEADER);
     if (cursorHeader && listKeys && HEADER_KEYS.has(event.key)) {
       event.preventDefault();
       const expanded = cursorHeader.getAttribute("aria-expanded");

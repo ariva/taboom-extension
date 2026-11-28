@@ -39,6 +39,7 @@ import type { PanelRun } from "./sorting.ts";
 import {
   activeCollapsedSet,
   audioActive,
+  CURSOR_HEADER,
   effectiveSort,
   nestedTabGroupsActive,
   parkedScope,
@@ -241,7 +242,7 @@ function renderList(): void {
   }
   listEl.replaceChildren(frag);
   // the header under the keyboard cursor is gone (its group emptied, another grouping): so is the cursor
-  if (state.cursorGroup !== null && !listEl.querySelector(".group-header.cursor")) {
+  if (state.cursorGroup !== null && !listEl.querySelector(CURSOR_HEADER)) {
     state.cursorGroup = null;
   }
   syncRowHeight();

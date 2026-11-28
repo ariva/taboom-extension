@@ -258,3 +258,9 @@ export function activeCollapsedSet(): Set<GroupKey> {
 export function reorderActive(): boolean {
   return effectiveSort() === "window" && (state.ui.groupByWindowTabsOrder ?? "same-as-window") === "same-as-window";
 }
+
+// The group lines the keyboard cursor stops on: the header of any grouping and the tab-group line
+// inside a window's rows (a split pair's line has nothing to fold or tick, so it is none).
+export const HEADER_STOPS = ".group-header, .tabgroup-header:not(.split-header)";
+// the one of them under the cursor (state.cursorGroup names it by its data-group-key)
+export const CURSOR_HEADER = ".group-header.cursor, .tabgroup-header.cursor";

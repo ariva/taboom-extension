@@ -7,7 +7,7 @@ import { closest } from "../../../lib/dom.ts";
 import { isAskDialogOpen } from "../../../lib/ui/ask-dialog.ts";
 import { focusCtxMenu } from "../../../lib/ui/context-menu.ts";
 import { listEl, searchInput } from "../foundation/elements.ts";
-import { state } from "../foundation/state.ts";
+import { CURSOR_HEADER, state } from "../foundation/state.ts";
 import { openListMenu } from "../menus/list-context-menu.ts";
 import { isTagAssignPickerOpen } from "./tag-assign-picker.ts";
 import { isTagsPickerOpen } from "./tags-chip.ts";
@@ -21,7 +21,7 @@ export function openMenuAtCursor(): void {
   const index =
     state.cursor >= 0 ? state.cursor : state.visible.findIndex((tab) => tab.active && tab.windowId === ownWindowId);
   const place =
-    state.cursorGroup === null ? listEl.querySelectorAll(".row")[index] : listEl.querySelector(".group-header.cursor");
+    state.cursorGroup === null ? listEl.querySelectorAll(".row")[index] : listEl.querySelector(CURSOR_HEADER);
   if (!place) {
     return; // the active tab is filtered out of the list: no row to hang a menu on
   }

@@ -99,6 +99,9 @@ function renderTabGroupSubheader(
   const header = document.createElement("div");
   header.className = "tabgroup-header";
   header.dataset.tabGroupId = String(groupId); // right-click → tab-group menu
+  header.dataset.groupKey = `tg:${groupId}`; // how the keyboard cursor names this line (its fold key)
+  header.classList.toggle("cursor", state.cursorGroup === header.dataset.groupKey);
+  header.setAttribute("aria-expanded", String(!isCollapsed));
   header.setAttribute("role", "button");
   header.tabIndex = 0;
   // same select-the-group checkbox as window headers (same flag)
