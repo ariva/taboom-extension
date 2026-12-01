@@ -382,7 +382,7 @@ export function makeChrome<
         calls.push(`action.setBadgeText ${JSON.stringify(opts)}`),
       getBadgeText: async () => "",
       setBadgeBackgroundColor: async () => {},
-      setIcon: async () => {},
+      setIcon: async (opts: chrome.action.TabIconDetails) => void calls.push(`action.setIcon ${JSON.stringify(opts)}`),
       onClicked: makeEvent<typeof chrome.action.onClicked>(),
     },
     sidePanel: {
@@ -396,6 +396,8 @@ export function makeChrome<
           sidebarAction: {
             open: async () => void calls.push("sidebarAction.open"),
             toggle: async () => void calls.push("sidebarAction.toggle"),
+            setIcon: async (opts: { path: Record<number, string> }) =>
+              void calls.push(`sidebarAction.setIcon ${JSON.stringify(opts)}`),
           },
         }
       : {}),

@@ -9,6 +9,7 @@ import { ensureExpiryAlarm } from "./expiry.ts";
 import { ensureKeepAliveAlarm } from "./keep-alive.ts";
 import { applyAutoDiscardable } from "./protection.ts";
 import { ensureAlarm } from "./snooze.ts";
+import { applyToolbarIcon } from "./toolbar-icon.ts";
 import { withHistory } from "./tab-history.ts";
 
 // onInstalled and onStartup both fire at a browser launch that carries a
@@ -23,7 +24,7 @@ export function init(): Promise<void> {
 }
 
 // One step failing (a menu id already there, the panel-behaviour setting missing on an
-// old Chrome, a dev icon absent) must not skip the rest: the update note would keep
+// old Chrome, an icon file absent) must not skip the rest: the update note would keep
 // showing the version now running, the sweep alarm would stay unarmed, the history
 // unpruned. Each step is isolated; the failure is logged, the pass goes on.
 async function step(name: string, work: () => Promise<unknown>): Promise<void> {
@@ -43,6 +44,7 @@ async function initNow(): Promise<void> {
   await step("autoDiscardable", () => applyAutoDiscardable(state.protectionRules));
   await step("context menus", createContextMenus);
   await step("panel on action click", openPanelOnActionClick);
+  await step("toolbar icon", applyToolbarIcon);
   if (IS_DEV) {
     await step("dev badge", markDevBuild);
   }
@@ -56,20 +58,9 @@ async function initNow(): Promise<void> {
   });
 }
 
-// unpacked copy running next to the store one: blue moon + DEV badge in the toolbar
+// unpacked copy running next to the store one: a "dev" badge on the toolbar button. Its blue moon
+// is the dev build's default color in applyToolbarIcon, so Settings can still change it
 async function markDevBuild(): Promise<void> {
-  await chrome.action
-    .setIcon({
-      // root-relative: setIcon resolves bare paths against the worker's own directory
-      path: {
-        16: "/icons/dev/icon16.png",
-        32: "/icons/dev/icon32.png",
-        48: "/icons/dev/icon48.png",
-        128: "/icons/dev/icon128.png",
-      },
-    })
-    // a production build loaded unpacked (e2e, manual check) has no dev icons — keep the stock one
-    .catch(() => {});
   await chrome.action.setBadgeText({ text: "dev" });
   await chrome.action.setBadgeBackgroundColor({ color: "#1a63d4" });
 }

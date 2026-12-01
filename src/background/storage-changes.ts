@@ -11,6 +11,7 @@ import { applyAutoDiscardable, syncProtectMenu } from "./protection.ts";
 import { ensureAlarm } from "./snooze.ts";
 import { withHistory } from "./tab-history.ts";
 import { rebuildTagMenu, syncTagMenu } from "./tags.ts";
+import { applyToolbarIcon } from "./toolbar-icon.ts";
 
 export async function onStorageChanged(
   changes: { [key: string]: chrome.storage.StorageChange },
@@ -66,6 +67,10 @@ export async function onStorageChanged(
     const after = changes.ui?.newValue as Partial<UiPrefs> | undefined;
     return changes.ui !== undefined && (!before || !after || keys.some((key) => before[key] !== after[key]));
   };
+  if (uiMoved("toolbarIcon")) {
+    // a refused icon must not skip the menu rebuilds below
+    await applyToolbarIcon().catch((error) => console.debug("toolbar icon not applied", error));
+  }
   if (changes.tabHistory || uiMoved("historyNav", "showExperimental")) {
     await rebuildHistoryMenu();
   }

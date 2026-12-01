@@ -1819,3 +1819,41 @@ test("Service Worker - Snooze on startup: a delay under Chrome's 30 s alarm floo
     tabs.splice(tabs.indexOf(fresh), 1);
   }
 });
+
+// last in the file: these leave a toolbar icon choice in the stored ui
+const iconCalls = (): string[] => calls.filter((call) => call.includes(".setIcon "));
+const STOCK_ICON = 'action.setIcon {"path":{"16":"/icons/icon16.png","32":"/icons/icon32.png"}}';
+const PURPLE_ICON =
+  'action.setIcon {"path":{"16":"/icons/colors/purple/icon16.png","32":"/icons/colors/purple/icon32.png"}}';
+
+test("Service Worker - Toolbar icon: a color picked in Settings is applied at once", async () => {
+  await chrome.storage.local.set({ ui: { toolbarIcon: "purple" } });
+  calls.length = 0;
+  await chrome.storage.onChanged.fire({ ui: { oldValue: {}, newValue: { toolbarIcon: "purple" } } }, "local");
+  assert.deepEqual(
+    iconCalls(),
+    FIREFOX ? [PURPLE_ICON, PURPLE_ICON.replace("action", "sidebarAction")] : [PURPLE_ICON],
+  );
+});
+
+test("Service Worker - Toolbar icon: init re-applies the stored color (the browser forgets it at a restart)", async () => {
+  calls.length = 0;
+  await chrome.runtime.onStartup.fire();
+  assert.ok(iconCalls().includes(PURPLE_ICON), `re-applied: ${iconCalls()}`);
+});
+
+test("Service Worker - Toolbar icon: a ui write that leaves the color alone sets no icon", async () => {
+  calls.length = 0;
+  await chrome.storage.onChanged.fire(
+    { ui: { oldValue: { toolbarIcon: "purple", sort: "window" }, newValue: { toolbarIcon: "purple", sort: "title" } } },
+    "local",
+  );
+  assert.deepEqual(iconCalls(), []);
+});
+
+test("Service Worker - Toolbar icon: the choice removed (Restore defaults) brings the stock icon back", async () => {
+  await chrome.storage.local.set({ ui: {} });
+  calls.length = 0;
+  await chrome.storage.onChanged.fire({ ui: { oldValue: { toolbarIcon: "purple" }, newValue: {} } }, "local");
+  assert.ok(iconCalls().includes(STOCK_ICON), `stock: ${iconCalls()}`);
+});

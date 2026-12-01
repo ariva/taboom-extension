@@ -1,6 +1,8 @@
 // Shared domain types for the app modules, service worker and pages.
 // Types only — nothing here exists at runtime.
 
+import type { ToolbarIconColor } from "./toolbar-icon.ts";
+
 // ---------- persisted state (chrome.storage.local) ----------
 
 export interface Settings {
@@ -167,6 +169,7 @@ export interface UiPrefs {
   tagSort?: TagSort; // not in DEFAULTS: absent = no table sort (the stored tag order)
   tagPageSort?: TagPageSort; // not in DEFAULTS: absent = the tagged-pages table in stored order
   tagPickOrder: TagPickOrder;
+  toolbarIcon?: ToolbarIconColor; // not in DEFAULTS: absent = the build's own icon (resolveToolbarIconColor)
 }
 
 // shape returned by loadState() and of DEFAULTS

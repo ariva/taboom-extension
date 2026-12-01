@@ -8,6 +8,7 @@
 export interface SidebarAction {
   open: () => Promise<void>;
   toggle: () => Promise<void>;
+  setIcon: (details: { path: Record<number, string> }) => Promise<void>;
 }
 
 export function sidebarAction(): SidebarAction | undefined {

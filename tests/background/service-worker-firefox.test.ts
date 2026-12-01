@@ -33,3 +33,12 @@ test("Service Worker - Firefox: init skips the Chrome-only panel behaviour and f
   assert.ok(calls.includes("contextMenus.create root"), "menus created");
   assert.ok(!calls.some((call) => call.startsWith("sidePanel.")), "no sidePanel call on Firefox");
 });
+
+test("Service Worker - Firefox: a chosen toolbar icon goes to the sidebar too", async () => {
+  await chrome.storage.local.set({ ui: { toolbarIcon: "green" } });
+  calls.length = 0;
+  await chrome.storage.onChanged.fire({ ui: { oldValue: {}, newValue: { toolbarIcon: "green" } } }, "local");
+  const paths = '{"path":{"16":"/icons/colors/green/icon16.png","32":"/icons/colors/green/icon32.png"}}';
+  assert.ok(calls.includes(`action.setIcon ${paths}`), `toolbar button: ${calls}`);
+  assert.ok(calls.includes(`sidebarAction.setIcon ${paths}`), `sidebar: ${calls}`);
+});

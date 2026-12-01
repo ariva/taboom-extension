@@ -2660,3 +2660,30 @@ test("UI - Options - On extension update: offered only where a panel can be reop
   // so the setting that picks it would do nothing
   assert.equal(byId("onExtensionUpdate-label").hidden, FIREFOX);
 });
+
+test("UI - Options - Toolbar icon picker: one labelled swatch per color, the stock yellow ticked by default", () => {
+  const radios = qa<HTMLInputElement>(document, '#toolbarIcon input[type="radio"]');
+  assert.deepEqual(
+    radios.map((radio) => radio.value),
+    ["yellow", "orange", "red", "pink", "purple", "blue", "green", "teal", "grey", "white", "black"],
+  );
+  assert.deepEqual(
+    radios.filter((radio) => radio.checked).map((radio) => radio.value),
+    ["yellow"],
+  );
+  const teal = q<HTMLInputElement>(document, '#toolbarIcon input[value="teal"]');
+  assert.equal(must(teal.closest("label")).textContent?.trim(), "Teal");
+  assert.equal(must(teal.closest("label")?.querySelector("img")).getAttribute("src"), "/icons/colors/teal/icon32.png");
+});
+
+test("UI - Options - Toolbar icon picker: picking a color stores ui.toolbarIcon", async () => {
+  const teal = q<HTMLInputElement>(document, '#toolbarIcon input[value="teal"]');
+  calls.length = 0;
+  teal.checked = true;
+  teal.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await tick();
+  assert.ok(
+    calls.some((call) => call.startsWith("storage.set") && call.includes('"toolbarIcon":"teal"')),
+    `stored: ${calls}`,
+  );
+});

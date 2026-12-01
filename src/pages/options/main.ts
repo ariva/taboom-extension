@@ -11,6 +11,7 @@ import { registerRender, setFeatures } from "./page-state.ts";
 // init*() called below, so their import order does not matter.
 import { initSettingsForm, renderSettings } from "./settings-form.ts";
 import { initUiPrefs, renderUiPrefs } from "./ui-prefs.ts";
+import { initToolbarIconPicker, renderToolbarIconPicker } from "./toolbar-icon.ts";
 import { initRules, renderRules } from "./rules.ts";
 import { initKeepAlive, renderKeepAlive } from "./keep-alive.ts";
 import { initTags, renderTags } from "./tags.ts";
@@ -33,6 +34,7 @@ async function render() {
   renderSettings(state);
   await renderRules(state);
   renderUiPrefs(state);
+  renderToolbarIconPicker(state);
   await renderKeepAlive(state);
   await renderTags(state);
   await renderTabNames(state);
@@ -46,6 +48,7 @@ registerRender(render);
 
 initSettingsForm();
 initUiPrefs();
+initToolbarIconPicker();
 initRules();
 initKeepAlive();
 initTags();

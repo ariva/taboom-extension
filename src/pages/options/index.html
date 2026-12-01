@@ -27,6 +27,14 @@
       pointer-events: none;
     }
 
+    /* toolbar icon picker: a row of moons, the ticked one framed */
+    .icon-picker { border: 0; margin: 0.5rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .icon-picker legend { padding: 0; margin-bottom: 0.25rem; }
+    .icon-picker label { display: flex; flex-direction: column; align-items: center; gap: 0.125rem; margin: 0; padding: 0.375rem 0.5rem; border: 1px solid transparent; border-radius: 6px; cursor: pointer; font-size: 0.85em; }
+    .icon-picker label:has(input:checked) { border-color: currentColor; }
+    .icon-picker label:has(input:focus-visible) { outline: 2px solid Highlight; }
+    .icon-picker input { position: absolute; opacity: 0; }
+
     /* the demo film's checklist look: one ticked line per feature */
     .new-in-block + .new-in-block { margin-top: 0.75rem; }
     .new-in-block h3 { margin: 0 0 0.125rem; font-size: 1em; }
@@ -513,6 +521,9 @@
         <option value="none">Do nothing</option>
       </select>
       <span class="muted">(side panels open in other windows on update or browser restart)</span></label>
+    <fieldset id="toolbarIcon" class="icon-picker">
+      <legend>Toolbar icon color <span class="muted">(the browser's own extensions page keeps the yellow one)</span></legend>
+    </fieldset>
     <!-- experimental switch and its options last: opt-in territory sits under the everyday settings -->
     <label id="showExperimental-label" hidden><input type="checkbox" id="showExperimental" /> Show experimental features</label>
     <p id="experimental-warning" hidden>⚠ Experimental features enabled — they may change over time and may not be fully polished.</p>

@@ -183,3 +183,40 @@ test("a setting changed in options persists across a reload and reaches an open 
   await expect(options.locator("#excludePinned")).not.toBeChecked();
   await expect(options.locator("#density")).toHaveValue("compact");
 });
+
+test("toolbar icon: every color's files are in the package, real Chrome takes each, a pick is stored", async ({
+  context,
+  extensionId,
+  serviceWorker,
+}) => {
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options/index.html`);
+  const moons = options.locator("#toolbarIcon img");
+  await expect(moons).toHaveCount(11);
+  // a missing file leaves naturalWidth 0
+  const widths = await moons.evaluateAll((images) => images.map((image) => (image as HTMLImageElement).naturalWidth));
+  expect(widths).toEqual(Array(11).fill(32));
+
+  // setIcon rejects on a path it cannot load: the picker's own files, set from the worker like the extension does
+  const sources = await moons.evaluateAll((images) => images.map((image) => image.getAttribute("src") ?? ""));
+  const refused = await serviceWorker.evaluate(async (paths) => {
+    const failed: string[] = [];
+    for (const path of paths) {
+      await chrome.action.setIcon({ path: { 16: path.replace("icon32", "icon16"), 32: path } }).catch(() => {
+        failed.push(path);
+      });
+    }
+    return failed;
+  }, sources);
+  expect(refused).toEqual([]);
+
+  await options.locator('#toolbarIcon label:has(input[value="teal"])').click();
+  await expect(options.locator("#saved")).toBeVisible();
+  // storage.local.get is untyped per key: "ui" is only ever written as an object
+  const storedColor = (): Promise<unknown> =>
+    serviceWorker.evaluate(async () => {
+      const { ui } = await chrome.storage.local.get("ui");
+      return (ui as { toolbarIcon?: string } | undefined)?.toolbarIcon;
+    });
+  await expect.poll(storedColor).toBe("teal");
+});
