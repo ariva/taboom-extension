@@ -20,9 +20,13 @@ export interface ReleaseHighlight {
 export const GROUP_HIGHLIGHTS: boolean = false;
 
 // the releases that have lines to show in Settings → Changes
-export const VISIBLE_HIGHLIGHTS_RELEASES: readonly string[] = ["1.1.1", "1.1.0"];
+export const VISIBLE_HIGHLIGHTS_RELEASES: readonly string[] = ["1.1.2", "1.1.1", "1.1.0"];
 
 export const RELEASE_HIGHLIGHTS: Readonly<Record<string, readonly ReleaseHighlight[]>> = {
+  "1.1.2": [
+    { key: "park-tab", text: "Park a tab" },
+    { key: "toolbar-icon", text: "Choose the toolbar icon color" },
+  ],
   "1.1.1": [
     { key: "keyboard-select", text: "Select and filter from the keyboard" },
     { key: "duplicate-tab", text: "Duplicate tab" },
@@ -43,7 +47,8 @@ export const RELEASE_HIGHLIGHTS: Readonly<Record<string, readonly ReleaseHighlig
 // the demo film shows them — its "Everything else" group (demo/scenes name their line by key).
 // Not shown in Settings today. When a release with features of its own follows, the previous
 // one's lines are FOLDED in here — fewer, broader lines, or an existing line its scenes join
-// (1.1.0's seven became three new lines plus "Settings" and "Custom tags") — and stay in
+// (1.1.0's seven became three new lines plus "Settings" and "Custom tags"; 1.1.1's three came
+// over as they were) — and stay in
 // RELEASE_HIGHLIGHTS as they were: one is the history per release, the other the running list
 // of what the extension does. A line filmed in several scenes sits where its first scene plays.
 export const EVERYTHING_ELSE: readonly ReleaseHighlight[] = [
@@ -52,6 +57,9 @@ export const EVERYTHING_ELSE: readonly ReleaseHighlight[] = [
   { key: "settings", text: "Settings" },
   { key: "tags", text: "Custom tags" },
   { key: "keyboard-menu", text: "Row menus from the keyboard" },
+  { key: "keyboard-select", text: "Select and filter from the keyboard" },
+  { key: "duplicate-tab", text: "Duplicate tab" },
+  { key: "tab-audio", text: "Mute tabs, find the ones with sound" },
   { key: "shared-view", text: "Open panels share one view" },
   { key: "snooze-now", text: "Snooze inactive tabs now" },
   { key: "parked", text: "Park a window, restore it later" },

@@ -1,4 +1,4 @@
-import { highlightText } from "../../src/app/release-highlights.ts";
+import { everythingElseText } from "../../src/app/release-highlights.ts";
 import type { Scene } from "./index.ts";
 
 // a selection without the mouse: an arrow takes the keys from the search, the first stop is the
@@ -7,7 +7,7 @@ import type { Scene } from "./index.ts";
 export const keyboardSelect: Scene = {
   id: "keyboard-select",
   title: "Select and filter from the keyboard",
-  feature: highlightText("1.1.1", "keyboard-select"),
+  feature: everythingElseText("keyboard-select"),
   settings: "#page-title",
   newIn: "1.1.1",
   covers: /Space|filter chips|select rows/i,

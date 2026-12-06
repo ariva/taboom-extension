@@ -1,4 +1,4 @@
-import { highlightText } from "../../src/app/release-highlights.ts";
+import { everythingElseText } from "../../src/app/release-highlights.ts";
 import type { Scene } from "./index.ts";
 
 // Duplicate tab from the row menu, by keyboard as the scenes around it: the menu of the cursor
@@ -6,7 +6,7 @@ import type { Scene } from "./index.ts";
 export const duplicateTab: Scene = {
   id: "duplicate-tab",
   title: "Duplicate tab from the row menu",
-  feature: highlightText("1.1.1", "duplicate-tab"),
+  feature: everythingElseText("duplicate-tab"),
   settings: "#page-title",
   newIn: "1.1.1",
   covers: /duplicate tab/i,

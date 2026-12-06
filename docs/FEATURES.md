@@ -1,6 +1,6 @@
 # Taboom - Tabs Manager - Features
 
-A picture per feature, in the order the [demo](https://www.youtube.com/watch?v=Ksm_jtw7-Kc) shows them.
+A picture per feature, in the order the [demo](https://www.youtube.com/watch?v=BqvDx4-nas0) shows them.
 
 ## The side panel
 
@@ -88,6 +88,9 @@ window can be renamed from its menu.
 <p>
   <img src="assets/features/chrome/park-tab-menu.png" alt="Row menu - Park tab" width="360">
   <img src="assets/features/chrome/parked-scope.png" alt="Parked windows scope" width="360">
+</p>
+<p>
+  <img src="assets/features/chrome/park-tab-parked.png" alt="Parked windows scope - a parked window made from two tabs, renamed" width="360">
 </p>
 
 → [Usage: Parked windows](USAGE.md#parked-windows)
@@ -195,6 +198,17 @@ removals can be undone.
   <img src="assets/features/chrome/settings-keep-alive.png" alt="Settings - Keep tabs alive" width="460">
   <img src="assets/features/chrome/settings-tags.png" alt="Settings - Tags" width="460">
 </p>
+
+Toolbar icon color: **General → Customizations** has eleven moons — pick one and Taboom's toolbar button
+takes that color at once and keeps it after a restart (white with a black border reads on a dark and on a
+light toolbar, plain black is for light ones). In Firefox the sidebar icon follows; the browser's own
+extensions page keeps the yellow one.
+
+<p>
+  <img src="assets/features/chrome/settings-toolbar-icon.png" alt="Settings - Toolbar icon color, purple picked" width="460">
+</p>
+
+→ [Usage: Toolbar icon color](USAGE.md#toolbar-icon-color)
 
 Keep alive by URL or by domain: a row's menu marks the page or the whole site (one tab of it reloads per
 timer); the mark's menu names its kind — *Pause keep-alive (domain)*, *Remove domain from keep-alive* — in

@@ -1,4 +1,4 @@
-import { highlightText } from "../../src/app/release-highlights.ts";
+import { everythingElseText } from "../../src/app/release-highlights.ts";
 import type { Scene } from "./index.ts";
 
 // Tabs with sound: a music page of the world starts playing (its address gets #play — the fake
@@ -9,7 +9,7 @@ import type { Scene } from "./index.ts";
 export const tabAudio: Scene = {
   id: "tab-audio",
   title: "Mute tabs, find the ones with sound",
-  feature: highlightText("1.1.1", "tab-audio"),
+  feature: everythingElseText("tab-audio"),
   settings: "#page-title",
   newIn: "1.1.1",
   covers: /\bmute\b|\baudio\b/i,

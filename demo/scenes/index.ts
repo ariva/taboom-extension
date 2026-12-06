@@ -18,10 +18,11 @@ import { settingsTabs } from "./settings-tabs.ts";
 import { sharedView } from "./shared-view.ts";
 import { snoozeNow } from "./snooze-now.ts";
 import { tags } from "./tags.ts";
+import { toolbarIcon } from "./toolbar-icon.ts";
 import { tour } from "./tour.ts";
 import { outro } from "./outro.ts";
 import { readme } from "./readme.ts";
-import { moveTab, parked, windows } from "./windows.ts";
+import { moveTab, parked, parkTab, windows } from "./windows.ts";
 
 export interface Scene {
   id: string;
@@ -38,6 +39,8 @@ export interface Scene {
 // the "new in this release" scenes play first, then the tour of everything else; the outro
 // (no newIn, ever) stays last through the reordering
 export const SCENES: Scene[] = [
+  parkTab,
+  toolbarIcon,
   tabNames,
   temporaryProtection,
   keepAliveDomain,

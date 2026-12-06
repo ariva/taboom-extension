@@ -1,5 +1,18 @@
 # CHANGES
 
+## v1.1.2 — 2026-12-06
+
+### Summary
+Park tab, a choice of toolbar icon, and side panel fixes for tab groups and tag pills
+
+### New Features
+- Add Park tab feature (b6ecfc4)
+- Allow a user to choose the toolbar's icon (3119d54)
+
+### Fixes
+- Center tag pill text vertically and show pills in capitals (0d9898f)
+- Include tab-group header-stops in the side panel (ed67658)
+
 ## v1.1.1 — 2026-11-28
 
 ### Summary
