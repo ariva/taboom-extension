@@ -192,8 +192,9 @@ export function fitTagPills(
   const { line, rem, textWidth } = fit;
   const available = line - (buttons > 0 ? (buttons * BUTTON + (buttons - 1) * BUTTON_GAP + ROW_GAP) * rem : 0);
   const plainWidth = ([label]: Badge): number => textWidth(label) + BADGE_PAD * rem;
+  // a pill is drawn in capitals (.badge.tag's text-transform), wider than the name as typed
   const pillWidth = (pill: Badge, index: number): number =>
-    Math.min(textWidth(pill[0]) + PILL_PAD * rem, index === 0 ? available - PILL_CAP * rem : Infinity);
+    Math.min(textWidth(pill[0].toUpperCase()) + PILL_PAD * rem, index === 0 ? available - PILL_CAP * rem : Infinity);
   const fixedItems = [...before, ...after].map(plainWidth);
   if (age) {
     fixedItems.push(textWidth(age) * TEXT_SCALE);

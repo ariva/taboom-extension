@@ -875,6 +875,18 @@ test("Model - TAGS: fitTagPills keeps the pills that fit the meta line and folds
   assert.deepEqual(fitTagPills(list, null, "example.com", 0, measured(180))[1], ["alpha", "tag", "#1a73e8", 32.5]);
   assert.deepEqual(fitTagPills(list, null, "example.com", 0, measured(100))[1], ["alpha", "tag", "#1a73e8", 20]);
   assert.equal(fitTagPills([["pinned", ""]], null, "x", 0, measured(10)).length, 1, "no pills: untouched");
+  // pills are drawn in capitals (CSS text-transform): a capital here is twice a small letter, so the
+  // line that held alpha + beta as typed (221) holds only alpha — the plain badges keep their own case
+  const wideCapitals = {
+    line: 221,
+    rem: 10,
+    textWidth: (label: string) => [...label].reduce((sum, char) => sum + (/[A-Z]/.test(char) ? 12 : 6), 0),
+  };
+  assert.deepEqual(
+    labels(fitTagPills(list, null, "example.com", 0, wideCapitals)),
+    ["pinned", "alpha", "+3", "🔊"],
+    "a pill is measured as it is drawn, in capitals",
+  );
   assert.deepEqual(
     fitTagPills(list, null, "x", 0, measured(1000))[1],
     pill("alpha"),

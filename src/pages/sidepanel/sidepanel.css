@@ -319,11 +319,16 @@ main.compact .row.in-group { padding: 0.1875rem 0.5rem 0.1875rem 1.5625rem; }
 /* a solid fill shows every half-pixel of the line box's leading (rows land on different
    fractions): a fixed-height flex pill with line-height 1 centers the glyph box itself, so the
    text sits the same in every row; the inner span is what ellipsizes — only the one pill wider
-   than the line minus the host's floor (PILL_CAP): fitTagPills folds every other overflow into "+N" */
-.badge.tag { color: #fff; flex: none; display: inline-flex; align-items: center; height: 1.125rem; line-height: 1; padding: 0 0.375rem; overflow: hidden; }
+   than the line minus the host's floor (PILL_CAP): fitTagPills folds every other overflow into "+N";
+   shown in capitals (display only, the stored name keeps its case; fitTagPills measures them so) */
+.badge.tag { color: #fff; flex: none; display: inline-flex; align-items: center; height: 1.125rem; line-height: 1; padding: 0 0.375rem; overflow: hidden; text-transform: uppercase; }
 /* rows only: the hover tip's pills wrap, and a percentage against its shrink-to-fit width would cut them */
 .row .badge.tag { max-width: calc(100% - 7rem); }
-.badge.tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* text-box trims the line to the capitals (cap height to baseline), so the pill centers the letters
+   themselves: the font's line has more room over them than under, which put the text a pixel low.
+   The padding keeps the clip off the glyph edges; `clip`, not `hidden`: Firefox does not trim a
+   scroll container. A browser without text-box centers the line. */
+.badge.tag > span { min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; text-box: trim-both cap alphabetic; padding-block: 0.125rem; }
 .badge.tag.dark { color: #202124; }
 .badge.tag.hit { outline: 0.125rem solid var(--accent); outline-offset: 0.0625rem; }
 .badge.tag-more { color: var(--muted); background: none; padding: 0; } /* "+2": the hover tip names them */

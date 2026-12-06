@@ -54,6 +54,19 @@ test("long tags: the pills that fit stay whole on one line, the rest fold into +
   expect(row(1).offsetHeight).toBe(row(2).offsetHeight); // no second line
 });
 
+test("a pill's text box is trimmed to its capitals and centered in the fill", () => {
+  const pill = pills(2)[0] as HTMLElement;
+  const text = pill.firstElementChild as HTMLElement;
+  const style = getComputedStyle(text);
+  const fill = pill.getBoundingClientRect();
+  const box = text.getBoundingClientRect();
+  // untrimmed, the box is the whole line (1em): the font's ascent over its descent puts the letters low
+  const letters = box.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+  expect(letters).toBeLessThan(parseFloat(style.fontSize) * 0.85);
+  expect(Math.abs((box.top + box.bottom) / 2 - (fill.top + fill.bottom) / 2)).toBeLessThanOrEqual(0.5);
+  expect(style.textTransform).toBe("uppercase");
+});
+
 test("a pill too long for the line beside the pinned badge is cut short: the +N and the host stay visible", () => {
   expect(pills(3).length).toBe(1);
   expect(more(3)).toBe("+1");
