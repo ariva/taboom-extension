@@ -15,6 +15,7 @@ import {
   removeParkedWindow,
   removedParkedSlice,
   renameParkedGroup,
+  renameParkedWindow,
   restoreParkedRemoval,
 } from "./parked.ts";
 import { restoreRuleRemoval } from "./protection-rules.ts";
@@ -262,7 +263,8 @@ export async function restoreTabNames(): Promise<boolean> {
 
 // ---------- parked windows: the only writers of storage.local.parkedWindows ----------
 
-// the worker's park step, after the snapshot and before the window closes
+// a new parked window — the worker's park step (after the snapshot, before the window closes) and
+// the panel's Park tab ▸ New parked window… (before the tabs close)
 export async function addParkedWindow(parked: ParkedWindow): Promise<void> {
   const { parkedWindows = [] } = await localStore.get("parkedWindows");
   await localStore.set({ parkedWindows: [...parkedWindows, parked] });
@@ -283,7 +285,11 @@ export function renameParkedGroupTitle(id: string, groupIndex: number, title: st
   return editParked((list) => renameParkedGroup(list, id, groupIndex, title));
 }
 
-// live tabs moved into a parked window (Move tab to ▸ Parked:) — written before they close
+export function renameParkedWindowName(id: string, name: string): Promise<boolean> {
+  return editParked((list) => renameParkedWindow(list, id, name));
+}
+
+// live tabs moved into a parked window (Park tab ▸) — written before they close
 export function appendParkedTabs(id: string, tabs: ParkedTab[]): Promise<boolean> {
   return editParked((list) => addParkedTabs(list, id, tabs));
 }

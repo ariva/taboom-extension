@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
   addParkedTabs,
+  newParkedWindow,
+  renameParkedWindow,
   parkedGroupRef,
   parkedLayoutKey,
   removeParkedTabsByUrl,
@@ -231,6 +233,35 @@ test("Parked - add tabs: live tabs appended ungrouped (pins kept, active dropped
   assert.equal(added?.[1], other, "other windows keep identity");
   assert.equal(addParkedTabs([parked], "nope", [{ url: "https://x.example.com/", title: "X" }]), undefined);
   assert.equal(addParkedTabs([parked], "p1", []), undefined);
+});
+
+test("Parked - new window from tabs: named or not, tabs ungrouped (pins kept, active dropped), no groups", () => {
+  const tabs = [
+    { url: "https://x.example.com/", title: "X", pinned: true, active: true, group: 0 },
+    { url: "https://y.example.com/", title: "Y" },
+  ];
+  assert.deepEqual(newParkedWindow(tabs, "  Later ", NOW, "p9"), {
+    id: "p9",
+    parkedAt: NOW,
+    name: "Later",
+    tabs: [
+      { url: "https://x.example.com/", title: "X", pinned: true },
+      { url: "https://y.example.com/", title: "Y" },
+    ],
+    groups: [],
+  });
+  assert.ok(!("name" in newParkedWindow(tabs, "  ", NOW, "p9")), "a blank name is no name: the label is the date");
+});
+
+test("Parked - rename window: trimmed, blank drops the name, undefined when unknown or unchanged", () => {
+  const renamed = renameParkedWindow([parked, other], "p1", " Reading ");
+  assert.equal(renamed?.[0]?.name, "Reading");
+  assert.equal(renamed?.[1], other, "other windows keep identity");
+  const cleared = renameParkedWindow([parked], "p1", " ");
+  assert.ok(cleared?.[0] && !("name" in cleared[0]), "blank: the key goes, the date label is back");
+  assert.equal(renameParkedWindow([parked], "p1", "Research"), undefined, "same name: nothing to write");
+  assert.equal(renameParkedWindow([other], other.id, ""), undefined, "unnamed stays unnamed");
+  assert.equal(renameParkedWindow([parked], "nope", "x"), undefined);
 });
 
 test("Parked - newest first: indexes into the list by parkedAt, descending", () => {

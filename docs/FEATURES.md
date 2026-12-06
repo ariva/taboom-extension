@@ -73,7 +73,9 @@ in the hover tip and in the Tags picker (Settings → Customizations decides whe
 The quick launch (▦) lists every window with its counts; a window's ⋯ menu renames it and
 gives it a color. A tab's menu moves it to another window, and with several rows ticked the
 bottom bar and the menu act on all of them. Park a window you do not need right now: its
-tabs wait closed in the **Parked windows** scope until you restore it.
+tabs wait closed in the **Parked windows** scope until you restore it. A single tab parks too:
+its menu's **Park tab ▸** lists the parked windows and **New parked window…**, and a parked
+window can be renamed from its menu.
 
 <p>
   <img src="assets/features/chrome/quick-launch-windows.png" alt="Quick launch - Windows view" width="360">
@@ -84,6 +86,7 @@ tabs wait closed in the **Parked windows** scope until you restore it.
   <img src="assets/features/chrome/bulk-bar-selection.png" alt="Selection - bulk bar" width="360">
 </p>
 <p>
+  <img src="assets/features/chrome/park-tab-menu.png" alt="Row menu - Park tab" width="360">
   <img src="assets/features/chrome/parked-scope.png" alt="Parked windows scope" width="360">
 </p>
 

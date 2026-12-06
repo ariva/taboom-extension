@@ -4,12 +4,14 @@
 // edits go through the storage writers.
 import type { ParkedTarget } from "../../../app/messages.ts";
 import { send } from "../../../app/messages.ts";
-import { parkedGroupRef, parkedRef, parkedWindowLabel } from "../../../app/parked.ts";
+import { newParkedWindow, parkedGroupRef, parkedRef, parkedWindowLabel } from "../../../app/parked.ts";
 import {
+  addParkedWindow,
   appendParkedTabs,
   forgetParkedWindow,
   loadState,
   renameParkedGroupTitle,
+  renameParkedWindowName,
   removeParkedTabsToTrash,
   restoreParkedWindows,
   saveState,
@@ -103,9 +105,13 @@ export async function restoreParkedPrompt(syntheticWindowId: number): Promise<bo
   return true;
 }
 
-// Move tab to ▸ Parked: live tabs join a parked window's snapshot and close. The snapshot
-// is written before the close (like Park); a window losing its last tab is named first.
-export async function moveTabsToParked(tabIds: number[], parked: ParkedWindow): Promise<void> {
+// Park tab ▸: live tabs join a parked window's snapshot and close. The snapshot is written
+// before the close (like Park); a window losing its last tab is named first.
+async function parkTabs(
+  tabIds: number[],
+  targetLabel: string,
+  write: (tabs: ParkedTab[]) => Promise<unknown>,
+): Promise<void> {
   const ids = new Set(tabIds);
   const tabs: ParkedTab[] = state.liveTabs.flatMap((tab) => {
     const url = tab.url || tab.pendingUrl;
@@ -118,11 +124,47 @@ export async function moveTabsToParked(tabIds: number[], parked: ParkedWindow): 
   const message =
     tabs.length > 1 || closing.length > 0
       ? [
-          `Move ${pluralize(tabs.length, "tab")} to ${parkedWindowLabel(parked)}?`,
+          `Move ${pluralize(tabs.length, "tab")} to ${targetLabel}?`,
           ...closing.map((windowId) => `${windowLabel(windowId)} will close — every tab in it moves.`),
         ].join("\n")
       : undefined;
-  await closeTabs(tabIds, message, () => appendParkedTabs(parked.id, tabs));
+  await closeTabs(tabIds, message, () => write(tabs));
+}
+
+export function moveTabsToParked(tabIds: number[], parked: ParkedWindow): Promise<void> {
+  return parkTabs(tabIds, parkedWindowLabel(parked), (tabs) => appendParkedTabs(parked.id, tabs));
+}
+
+// Park tab ▸ New parked window…: name first — Cancel parks nothing, a blank name leaves the date as its label
+export async function parkTabsAsNew(tabIds: number[]): Promise<void> {
+  const name = await askDialog({
+    message: "New parked window name",
+    input: { placeholder: "Window name (optional)" },
+    okLabel: "Park",
+  });
+  if (typeof name !== "string") {
+    return;
+  }
+  await parkTabs(tabIds, name.trim() || "a new parked window", (tabs) =>
+    addParkedWindow(newParkedWindow(tabs, name, Date.now(), `p-${crypto.randomUUID()}`)),
+  );
+}
+
+// Rename parked window…: the name dialog rather than an edit in place — the menu opens from the
+// list header and from the quick launch row alike (the render that follows redraws both)
+export async function renameParkedPrompt(syntheticWindowId: number): Promise<void> {
+  const parked = parkedOf(syntheticWindowId);
+  if (!parked) {
+    return;
+  }
+  const name = await askDialog({
+    message: "Parked window name",
+    input: { initial: parked.name ?? "", placeholder: "Window name" },
+    okLabel: "Rename",
+  });
+  if (typeof name === "string" && (await renameParkedWindowName(parked.id, name))) {
+    refresh(true);
+  }
 }
 
 // row ids → their parked window id + tab indexes (a selection may span parked windows)

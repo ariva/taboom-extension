@@ -49,6 +49,7 @@ test("Core - Storage - Parked windows: add, rename a group, drop tabs, take, for
     dropParkedTabsByUrl,
     forgetParkedWindow,
     renameParkedGroupTitle,
+    renameParkedWindowName,
     removeParkedTabsToTrash,
     restoreParkedWindows,
   } = await import("../../src/app/storage.ts");
@@ -77,6 +78,9 @@ test("Core - Storage - Parked windows: add, rename a group, drop tabs, take, for
   assert.equal(await renameParkedGroupTitle("p2", 0, "later"), true);
   assert.equal(stored.parkedWindows?.[1]?.groups[0]?.title, "later");
   assert.equal(await renameParkedGroupTitle("p2", 3, "x"), false);
+  assert.equal(await renameParkedWindowName("p2", "Reading"), true);
+  assert.equal(stored.parkedWindows?.[1]?.name, "Reading");
+  assert.equal(await renameParkedWindowName("p2", "Reading"), false, "unchanged: no write");
 
   assert.equal(await removeParkedTabsToTrash("p1", [1]), true);
   assert.deepEqual(

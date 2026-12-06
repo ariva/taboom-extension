@@ -21,6 +21,7 @@ import {
   moveParkedTabs,
   parkedGroupOf,
   parkedOf,
+  renameParkedPrompt,
   restoreLastForgotten,
   restoreParked,
   startRenameParkedGroup,
@@ -46,6 +47,7 @@ export function openParkedWindowMenu(event: MouseEvent, windowId: number, host?:
     ctxItem("Unpark into this window", () => restoreParked(windowId, true)),
     ...(host ? [ctxItem("Show in Parked windows", host.showInList)] : []),
     ctxDivider(),
+    ctxItem("Rename parked window…", () => renameParkedPrompt(windowId)),
     ctxItem("Remove parked window", () => forgetParked(windowId)),
   );
   if (state.parkedTrashCount > 0) {

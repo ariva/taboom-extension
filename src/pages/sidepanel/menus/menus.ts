@@ -52,7 +52,7 @@ import {
 import type { PanelTab } from "../foundation/state.ts";
 import { moveTabsToGroup, startRenameTabGroup, ungroupTabs, updateTabGroup } from "../ops/tab-group-ops.ts";
 import { persistUiPrefs } from "../input/toolbar-events.ts";
-import { moveTabsToParked, parkWindowPrompt } from "../ops/parked-ops.ts";
+import { moveTabsToParked, parkTabsAsNew, parkWindowPrompt } from "../ops/parked-ops.ts";
 import { openParkedGroupMenu, openParkedTabMenu, openParkedWindowMenu } from "./parked-menus.ts";
 import { appendTagItems } from "./tag-menu.ts";
 import { appendSplitItems } from "./split-menu.ts";
@@ -210,16 +210,6 @@ export function openRowMenu(event: MouseEvent, tabId: number): void {
     submenu.append(ctxItem(name, () => moveTabsToWindow(ids, windowId)));
   }
   submenu.append(ctxItem("New window", () => moveTabsToWindow(ids, null)));
-  // parked windows as targets: the tab closes and waits in that snapshot
-  if (parkedActive() && state.parked.length > 0) {
-    submenu.append(ctxDivider(), ctxTitle("Parked:"));
-    for (const index of parkedNewestFirst(state.parked)) {
-      const parked = state.parked[index];
-      if (parked) {
-        submenu.append(ctxItem(parkedWindowLabel(parked), () => moveTabsToParked(ids, parked)));
-      }
-    }
-  }
   if (tabGroupsActive()) {
     const groupMenu = ctxSubmenu(ids.length > 1 ? `Move ${ids.length} tabs to group` : "Move to group");
     ctxAppend(groupMenu.btn, groupMenu.submenu);
@@ -245,6 +235,18 @@ export function openRowMenu(event: MouseEvent, tabId: number): void {
     if (grouped.length > 0) {
       ctxAppend(ctxItem("Remove from group", () => ungroupTabs(grouped)));
     }
+  }
+  // parked windows as targets (newest first), or a new one: the tab closes and waits in that snapshot
+  if (parkedActive()) {
+    const parkMenu = ctxSubmenu(ids.length > 1 ? `Park ${ids.length} tabs` : "Park tab");
+    ctxAppend(parkMenu.btn, parkMenu.submenu);
+    for (const index of parkedNewestFirst(state.parked)) {
+      const parked = state.parked[index];
+      if (parked) {
+        parkMenu.submenu.append(ctxItem(parkedWindowLabel(parked), () => moveTabsToParked(ids, parked)));
+      }
+    }
+    parkMenu.submenu.append(ctxItem("New parked window…", () => parkTabsAsNew(ids)));
   }
   appendSplitItems(ids, clicked);
   showCtxMenu(event, undefined, { staysWhile: rowsStillThere(ids) });

@@ -1,5 +1,5 @@
 // Parked windows, pure: the snapshot a window becomes when parked, the plan that rebuilds
-// it, list edits (remove tabs, rename, remove, restore from trash) and the synthetic tab
+// it, list edits (new from tabs, add / remove tabs, rename, remove, restore from trash) and the synthetic tab
 // rows the side panel lists in its Parked windows scope. No DOM, no chrome.*.
 import { popRemoval } from "./removal-trash.ts";
 import type { ParkedGroup, ParkedTab, ParkedWindow, Removal } from "./types.ts";
@@ -205,16 +205,39 @@ function mergeParked(existing: ParkedWindow, slice: ParkedWindow): ParkedWindow 
   };
 }
 
-// live tabs moved into a parked window: appended ungrouped; the pin survives (restore
-// re-pins), the active flag does not — the window already has its active tab
+// live tabs moved into a parked window: appended as loose tabs
 export function addParkedTabs(list: ParkedWindow[], id: string, tabs: ParkedTab[]): ParkedWindow[] | undefined {
   if (tabs.length === 0) {
     return undefined;
   }
   return patchParked(list, id, (parked) => ({
     ...parked,
-    tabs: [...parked.tabs, ...tabs.map(({ active: _active, group: _group, ...rest }) => rest)],
+    tabs: [...parked.tabs, ...looseTabs(tabs)],
   }));
+}
+
+// loose live tabs as members of a snapshot: ungrouped; the pin survives (restore re-pins), the
+// active flag does not — it belonged to the window they left
+function looseTabs(tabs: ParkedTab[]): ParkedTab[] {
+  return tabs.map(({ active: _active, group: _group, ...rest }) => rest);
+}
+
+// Park tab ▸ New parked window…: a snapshot that never was a window — its tabs and, when given, a name
+export function newParkedWindow(tabs: ParkedTab[], name: string, now: number, id: string): ParkedWindow {
+  const trimmed = name.trim();
+  return { id, parkedAt: now, ...(trimmed ? { name: trimmed } : {}), tabs: looseTabs(tabs), groups: [] };
+}
+
+// the window it becomes on restore takes the name; blank drops it — the label is the parking date again
+export function renameParkedWindow(list: ParkedWindow[], id: string, name: string): ParkedWindow[] | undefined {
+  const trimmed = name.trim();
+  return patchParked(list, id, (parked) => {
+    if ((parked.name ?? "") === trimmed) {
+      return undefined;
+    }
+    const { name: _name, ...rest } = parked;
+    return trimmed ? { ...rest, name: trimmed } : rest;
+  });
 }
 
 // indexes into the list, newest parked first — the order the quick launch and the move

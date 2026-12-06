@@ -1168,6 +1168,8 @@ test("UI - Sidepanel - Right-click row offers move-to-window menu (selection-awa
       // TAB_GROUPS: move-to-group submenu (fixture has one group) — flag on in
       // shipped+experimental; the disabled pass hides it
       ...(TEST_FEATURES.TAB_GROUPS?.enabled === true ? ["Move to group ▸", "work", "New group…"] : []),
+      // PARKED_WINDOWS: nothing parked yet, so the only target is a new parked window
+      ...(PARKED_ON ? ["Park tab ▸", "New parked window…"] : []),
       // SPLIT_VIEW: the row below (Inbox: pinned, other window — brought over on split) as a
       // partner; nothing above the first row. Recently used order is 1, 3, 2
       ...(SPLIT_ON ? ["Split with next tab (next window)"] : []),
@@ -2895,7 +2897,12 @@ test("UI - Sidepanel - PARKED_WINDOWS: Park window… asks first; the Parked win
   await settle();
   headerP1 = findHeaderP1(); // re-rendered: the earlier node is detached
   headerP1.dispatchEvent(new window.Event("contextmenu", { bubbles: true }));
-  assert.deepEqual(items(), ["Unpark as new window", "Unpark into this window", "Remove parked window"]);
+  assert.deepEqual(items(), [
+    "Unpark as new window",
+    "Unpark into this window",
+    "Rename parked window…",
+    "Remove parked window",
+  ]);
   calls.length = 0;
   must(qa(ctx, ".ctx-item").find((el) => el.textContent === "Unpark as new window")).click();
   await tick();
@@ -3015,6 +3022,7 @@ test("UI - Sidepanel - PARKED_WINDOWS: the quick launch Windows view lists parke
     "Unpark as new window",
     "Unpark into this window",
     "Show in Parked windows",
+    "Rename parked window…",
     "Remove parked window",
   ]);
   q(ctx, ".ctx-close").click();
@@ -3024,11 +3032,32 @@ test("UI - Sidepanel - PARKED_WINDOWS: the quick launch Windows view lists parke
   must(menuBtns[live]).click();
   await tick();
   assert.equal(q(ctx, ".ctx-title").textContent, "Research");
+  // Rename parked window…: the name dialog, prefilled; the new name lands in the snapshot and the row
+  const openable: Shadowable = pop;
+  const realMatches = openable.matches;
+  openable.matches = () => true; // happy-dom has no :popover-open — simulate "open", so the render refills the rows
+  must(qa(ctx, ".ctx-item").find((el) => el.textContent === "Rename parked window…")).click();
+  assert.equal(ask.open, true, "the name dialog opens");
+  const nameInput = q<HTMLInputElement>(ask, ".ask-input");
+  assert.equal(nameInput.value, "Research", "prefilled with the current name");
+  nameInput.value = " Reading ";
+  nameInput.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }));
+  await settle();
+  const renamed = (await chrome.storage.local.get("parkedWindows")).parkedWindows;
+  assert.equal(renamed?.find((parked) => parked.id === "p1")?.name, "Reading");
   assert.ok(
-    !qa(ctx, ".ctx-item").some((el) => el.textContent === "Rename window…"),
-    "a parked window keeps the name it was parked with: no rename",
+    parkedRows().some((row) => q(row, ".win-title").textContent === "Reading"),
+    "the quick launch row shows the new name",
   );
-  q(ctx, ".ctx-close").click();
+  // a blank name clears it: the label falls back to the parking date
+  must(parkedRows()[0]).dispatchEvent(new window.Event("contextmenu", { bubbles: true }));
+  must(qa(ctx, ".ctx-item").find((el) => el.textContent === "Rename parked window…")).click();
+  q<HTMLInputElement>(ask, ".ask-input").value = "";
+  q(ask, ".ask-input").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }));
+  await settle();
+  const cleared = (await chrome.storage.local.get("parkedWindows")).parkedWindows?.find((parked) => parked.id === "p1");
+  assert.ok(cleared && !("name" in cleared), "blank name: the key is gone");
+  openable.matches = realMatches;
   // Show in Parked windows switches the scope
   must(parkedRows()[0]).dispatchEvent(new window.Event("contextmenu", { bubbles: true }));
   must(qa(ctx, ".ctx-item").find((el) => el.textContent === "Show in Parked windows")).click();
@@ -3045,7 +3074,7 @@ test("UI - Sidepanel - PARKED_WINDOWS: the quick launch Windows view lists parke
   await settle();
 });
 
-test("UI - Sidepanel - PARKED_WINDOWS: Move tab to ▸ offers the parked windows; the tab joins the snapshot and closes", {
+test("UI - Sidepanel - PARKED_WINDOWS: Park tab ▸ lists the parked windows and New parked window…; the tab joins the snapshot and closes", {
   skip: !PARKED_ON,
 }, async () => {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 200));
@@ -3066,23 +3095,28 @@ test("UI - Sidepanel - PARKED_WINDOWS: Move tab to ▸ offers the parked windows
   await chrome.storage.onChanged.fire({ parkedWindows: {} }, "local");
   await settle();
   const menu = byId("ctx-menu");
-  const row = q(document, '.row[data-tab-id="1"]');
-  row.dispatchEvent(new window.Event("contextmenu", { bubbles: true }));
-  const submenu = q(menu, ".ctx-submenu:not(.tags):not(.durations)");
-  assert.ok(submenu.querySelector(".ctx-divider"), "a divider separates the parked targets");
-  assert.equal(q(submenu, ".ctx-title").textContent, "Parked:");
-  const parkedItems = qa(submenu, ".ctx-item")
-    .map((el) => el.textContent)
-    .slice(-2);
+  const ask = byId<HTMLDialogElement>("ask-dialog");
+  // the Park submenu of a row's menu: the element after its "Park tab ▸" button
+  const openParkSubmenu = (tabId: number) => {
+    q(document, `.row[data-tab-id="${tabId}"]`).dispatchEvent(new window.Event("contextmenu", { bubbles: true }));
+    const toggle = must(qa(menu, ".ctx-item").find((el) => el.textContent.startsWith("Park tab")));
+    return must(toggle.nextElementSibling);
+  };
+  const submenu = openParkSubmenu(1);
   assert.deepEqual(
-    parkedItems,
-    ["Research", `Parked ${new Date(NOWISH - 120_000).toLocaleString()}`],
-    "newest first, after New window",
+    qa(submenu, ".ctx-item").map((el) => el.textContent),
+    ["Research", `Parked ${new Date(NOWISH - 120_000).toLocaleString()}`, "New parked window…"],
+    "parked windows newest first, then the new one",
+  );
+  const moveSubmenu = q(menu, ".ctx-submenu:not(.tags):not(.durations)");
+  assert.ok(
+    !qa(moveSubmenu, ".ctx-item").some((el) => el.textContent === "Research"),
+    "Move tab to ▸ lists live windows only: parking has its own submenu",
   );
   calls.length = 0;
   must(qa(submenu, ".ctx-item").find((el) => el.textContent === "Research")).click();
   await settle();
-  const stored = (await chrome.storage.local.get("parkedWindows")).parkedWindows;
+  let stored = (await chrome.storage.local.get("parkedWindows")).parkedWindows;
   assert.deepEqual(
     stored?.find((parked) => parked.id === "p1")?.tabs,
     [
@@ -3096,6 +3130,34 @@ test("UI - Sidepanel - PARKED_WINDOWS: Move tab to ▸ offers the parked windows
     "…and closed",
   );
   assert.equal(menu.hidden, true);
+
+  // New parked window…: asks the name; Cancel parks nothing
+  calls.length = 0;
+  must(qa(openParkSubmenu(2), ".ctx-item").find((el) => el.textContent === "New parked window…")).click();
+  assert.equal(ask.open, true, "the name dialog opens");
+  q(ask, ".ask-cancel").click();
+  await settle();
+  stored = (await chrome.storage.local.get("parkedWindows")).parkedWindows;
+  assert.equal(stored?.length, 2, "cancelled: no parked window made");
+  assert.ok(!calls.some((c) => c.startsWith("tabs.remove")), "…and the tab stays open");
+  // …a name + Enter makes the parked window around the tab, written before the tab closes
+  const parkedUrl = (await chrome.tabs.get(2)).url;
+  must(qa(openParkSubmenu(2), ".ctx-item").find((el) => el.textContent === "New parked window…")).click();
+  q<HTMLInputElement>(ask, ".ask-input").value = "Later";
+  q(ask, ".ask-input").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }));
+  await settle();
+  stored = (await chrome.storage.local.get("parkedWindows")).parkedWindows;
+  const made = stored?.find((parked) => parked.name === "Later");
+  assert.deepEqual(
+    made?.tabs.map((tab) => tab.url),
+    [parkedUrl],
+    "a new parked window holds the tab",
+  );
+  assert.deepEqual(made?.groups, []);
+  assert.ok(
+    calls.some((c) => c.startsWith("tabs.remove 2")),
+    "…and the tab closed",
+  );
   await chrome.storage.local.set({ parkedWindows: [], parkedTrash: [] });
   await chrome.storage.onChanged.fire({ parkedWindows: {} }, "local");
   await settle();

@@ -84,7 +84,24 @@ export const parked: Scene = {
   newIn: "1.0.5",
   covers: /park/i,
   async run(stage) {
-    await stage.caption(`${stage.release} — park a whole window: its tabs wait, closed, until you need them`, 2000);
+    await stage.caption(`${stage.release} — park a tab: into a parked window, or a new one`, 1500);
+    const parkedNames = () =>
+      stage.worker.evaluate(async () => {
+        const { parkedWindows = [] } = await chrome.storage.local.get("parkedWindows");
+        return (parkedWindows as { name?: string }[]).map((entry) => entry.name);
+      });
+    await stage.click(stage.panel.locator("#tab-list .row:not(.snoozed)").nth(1), { button: "right" });
+    await stage.pause(400);
+    await stage.hover(stage.menuItem("Park tab"));
+    await stage.pause(600);
+    await stage.still("park-tab-menu");
+    await stage.click(stage.menuItem("New parked window…"));
+    await stage.pause(400);
+    await stage.type("Read later");
+    await stage.press("Enter");
+    await stage.pause(1200);
+    stage.check((await parkedNames()).includes("Read later"), "parked: the tab did not land in a new parked window");
+    await stage.caption("…or park a whole window: its tabs wait, closed, until you need them", 2000);
     const header = stage.panel.locator("#tab-list .group-header", { hasText: "Shopping" }).first();
     await stage.hover(header);
     await stage.click(header.locator(".group-menu-btn"));
@@ -97,6 +114,18 @@ export const parked: Scene = {
     await stage.select("#scope", "parked-windows");
     await stage.pause(1500);
     await stage.still("parked-scope");
+    await stage.caption("A parked window can be renamed", 1000);
+    const lot = stage.panel.locator("#tab-list .group-header", { hasText: "Read later" }).first();
+    await stage.hover(lot);
+    await stage.click(lot.locator(".group-menu-btn"));
+    await stage.pause(400);
+    await stage.click(stage.menuItem("Rename parked window…"));
+    await stage.pause(400);
+    await stage.press("Control+A"); // the dialog opens with the old name: typing must replace it
+    await stage.type("Weekend reading");
+    await stage.press("Enter");
+    await stage.pause(1000);
+    stage.check((await parkedNames()).includes("Weekend reading"), "parked: the rename did not land");
     await stage.caption("Unpark brings it back with its groups, name and color", 1000);
     const parkedHeader = stage.panel.locator("#tab-list .group-header", { hasText: "Shopping" }).first();
     await stage.hover(parkedHeader);
