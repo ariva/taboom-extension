@@ -227,7 +227,16 @@ export function fitTagPills(
   return trimmed(1, [cut]);
 }
 
-export function emptyMessage(query: string, filter: string, parked = false, tagsTicked = false): string {
+export function emptyMessage(
+  query: string,
+  filter: string,
+  parked = false,
+  tagsTicked = false,
+  unknownToken?: string, // SEARCH_TOKENS: the first :token of the query that names no state
+): string {
+  if (unknownToken !== undefined) {
+    return `No filter "${unknownToken}" — type : for the list, Esc to clear the search.`;
+  }
   if (query) {
     return "No tabs match — press Esc to clear the search.";
   }

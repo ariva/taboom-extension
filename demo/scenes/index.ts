@@ -12,7 +12,7 @@ import { settingsReorder } from "./reorder.ts";
 import { tabNames } from "./tab-names.ts";
 import { tagFragment } from "./tag-fragment.ts";
 import { temporaryProtection } from "./temporary.ts";
-import { filters, search } from "./search.ts";
+import { filters, search, searchTokens } from "./search.ts";
 import { settings } from "./settings.ts";
 import { settingsTabs } from "./settings-tabs.ts";
 import { sharedView } from "./shared-view.ts";
@@ -57,6 +57,7 @@ export const SCENES: Scene[] = [
   parked,
   tour,
   search,
+  searchTokens,
   filters,
   windows,
   grouping,

@@ -122,17 +122,17 @@ function renderList(): void {
   state.cursor = Math.min(state.cursor, state.visible.length - 1);
   // build everything into a fragment: one live-DOM mutation instead of N appends
   const frag = document.createDocumentFragment();
-  if (state.fullVisible.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = emptyMessage(state.query, state.filter, parkedScope(), state.tagFilter.size > 0);
-    frag.append(empty);
-  }
 
   const maps = windowMaps(state.allTabs, state.currentWindowId, state.windowMeta);
   const now = Date.now();
   // tokenized once per render — rows highlight their matches while searching (#tokens light badges)
-  const { text: queryTokens, tags: tagTokens } = splitQuery(state.query, state.features);
+  const { text: queryTokens, tags: tagTokens, unknown } = splitQuery(state.query, state.features);
+  if (state.fullVisible.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = emptyMessage(state.query, state.filter, parkedScope(), state.tagFilter.size > 0, unknown[0]);
+    frag.append(empty);
+  }
   const splitEdges = splitPairEdges(state.visible); // the render order: where each split's header goes
   // the Split sub-header goes right before a pair's first row, in every render path
   const splitHeaderFor = (tab: PanelTab, nested: boolean): HTMLElement | null => {

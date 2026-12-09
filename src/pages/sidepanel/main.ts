@@ -26,6 +26,7 @@ import { initListEvents } from "./input/list-events.ts";
 import { adoptSharedSearch, adoptSharedTagFilter, initBulkButtons } from "./input/toolbar-events.ts";
 import { initKeyboardNav } from "./input/keyboard-nav.ts";
 import { initQuickActions } from "./input/quick-actions.ts";
+import { initSearchSuggest } from "./input/search-suggest.ts";
 import { initTagsChip } from "./input/tags-chip.ts";
 import { initMetaFit } from "./render/meta-fit.ts";
 import { initialDirFor } from "./render/sorting.ts";
@@ -80,6 +81,7 @@ initGlobalKeys();
 initBulkButtons();
 initKeyboardNav();
 initRowMenuKeys();
+initSearchSuggest(); // after toolbar-events' "input" listener: the query is set before the suggestions are counted
 initQuickActions();
 initTagsChip(); // after the filter-bar handler in toolbar-events.ts: the chip click filters first, then opens the picker
 initMetaFit(() => render(false)); // the pill fit follows the panel's width

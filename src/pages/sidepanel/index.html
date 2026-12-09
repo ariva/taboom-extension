@@ -31,6 +31,9 @@
       <label id="fuzzy-label" title="Fuzzy search — scattered letters match in order (no typo tolerance), best matches on top" hidden><input type="checkbox" id="fuzzy-toggle" />Fuzzy</label>
     </div>
     <div id="history-pop" popover></div>
+    <!-- SEARCH_TOKENS: the :state / #tag suggestions under the search box. manual: the focus stays in the
+         box, so nothing light-dismisses it — search-suggest.ts opens and closes it -->
+    <div id="search-pop" popover="manual" role="listbox" aria-label="Search filters"></div>
     <!-- manual: picking from the window ctx menu must not light-dismiss it -->
     <div id="windows-pop" popover="manual"></div>
     <div id="filters" class="segmented" role="tablist" aria-label="Filter tabs">

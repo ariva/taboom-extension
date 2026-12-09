@@ -1246,18 +1246,24 @@ test("Model - TAB_AUDIO: the audio filter keeps playing and muted tabs, the chip
   );
   assert.equal(countsByFilter(tabs, derived).audio, 3);
   assert.match(emptyMessage("", "audio"), /No tab with sound/);
+  assert.match(emptyMessage(":foo bar", "all", false, false, ":foo"), /^No filter ":foo" — type : for the list/);
+  assert.match(emptyMessage(":pinned", "all"), /No tabs match/);
 });
 
 test("Model - TAB_AUDIO: the :audio search token keeps tabs with sound; off, or unknown, it is plain text", () => {
-  assert.deepEqual(splitQuery(":audio Beta #wo", AUDIO_ON), { text: ["beta"], tags: ["wo"], audio: true });
-  assert.deepEqual(splitQuery(":AU", AUDIO_ON), { text: [], tags: [], audio: true }, "a prefix, like a #tag");
-  assert.deepEqual(splitQuery(": :8080 :audiox", AUDIO_ON), {
+  const parts = (query: string, features: Features | undefined) => {
+    const { text, tags, states } = splitQuery(query, features);
+    return { text, tags, audio: states.some((state) => state.token.name === "audio") };
+  };
+  assert.deepEqual(parts(":audio Beta #wo", AUDIO_ON), { text: ["beta"], tags: ["wo"], audio: true });
+  assert.deepEqual(parts(":AU", AUDIO_ON), { text: [], tags: [], audio: true }, "a prefix, like a #tag");
+  assert.deepEqual(parts(": :8080 :audiox", AUDIO_ON), {
     text: [":", ":8080", ":audiox"],
     tags: [],
     audio: false,
   });
-  assert.deepEqual(splitQuery(":audio", {}), { text: [":audio"], tags: [], audio: false }, "flag off: plain text");
-  assert.deepEqual(splitQuery(":audio", undefined), { text: [":audio"], tags: [], audio: false });
+  assert.deepEqual(parts(":audio", {}), { text: [":audio"], tags: [], audio: false }, "flag off: plain text");
+  assert.deepEqual(parts(":audio", undefined), { text: [":audio"], tags: [], audio: false });
 
   const tabs = [
     tab({ id: 1, title: "Alpha", audible: true }),

@@ -1,9 +1,10 @@
 // Pure search logic: fuzzy activation and scoring, query-token highlight ranges and
 // the search + window-scope candidate pool. No DOM, no chrome.*.
-import { featureEnabled, hasSound } from "../../../app/core.ts";
-import { splitTagQuery, tagMatches } from "../../../app/tags.ts";
+import { featureEnabled } from "../../../app/core.ts";
+import { tagMatches } from "../../../app/tags.ts";
 import type { Features, UiPrefs } from "../../../app/types.ts";
 import type { DerivedTabs } from "./derived.ts";
+import { duplicateKeysOf, splitQuery } from "./search-tokens.ts";
 
 type Tab = chrome.tabs.Tab;
 
@@ -36,21 +37,6 @@ export function fuzzyActive(view: FuzzyView): boolean {
     return view.ui?.experimental_fuzzySearch ?? true;
   }
   return true;
-}
-
-// the search as its parts: words, #tag tokens and the ":audio" token (TAB_AUDIO) — any prefix of it
-// from two characters on, like a #tag. Any other ":word" is plain text (":8080" finds a port), and
-// so is ":audio" itself while the flag is off
-export function splitQuery(
-  query: string,
-  features: Features | undefined,
-): { text: string[]; tags: string[]; audio: boolean } {
-  const { text, tags } = splitTagQuery(query);
-  if (!features || !featureEnabled(features, "TAB_AUDIO")) {
-    return { text, tags, audio: false };
-  }
-  const words = text.filter((token) => token.length < 2 || !":audio".startsWith(token));
-  return { text: words, tags, audio: words.length !== text.length };
 }
 
 const isWordChar = (ch: string): boolean => /[a-z0-9]/.test(ch);
@@ -149,12 +135,23 @@ export function highlightRanges(text: string, tokens: string[], fuzzy = false): 
 export function searchCandidates<T extends Tab>(tabs: T[], view: SearchView): T[] {
   const { query, scope, currentWindowId, derived } = view;
   // #tokens name tags (strict prefix, outside the fuzzy ranking); the rest is text
-  const { text: tokens, tags: tagTokens, audio } = splitQuery(query, view.features);
-  const sounding = audio ? tabs.filter(hasSound) : tabs;
+  const { text: tokens, tags: tagTokens, states, unknown } = splitQuery(query, view.features);
+  if (unknown.length > 0) {
+    return []; // a :token that names no state finds nothing (emptyMessage says which)
+  }
+  // :state tokens narrow first (AND, like every other token); the duplicate set is built only when one is typed
+  const context = { parked: scope === "parked-windows", duplicateKeys: duplicateKeysOf(states.length > 0 ? tabs : []) };
+  const inState =
+    states.length === 0
+      ? tabs
+      : tabs.filter((tab) =>
+          // derived.get()!: built from these same tabs
+          states.every(({ token, negated }) => token.matches(tab, derived.get(tab.id)!, context) !== negated),
+        );
   const tagged =
     tagTokens.length === 0
-      ? sounding
-      : sounding.filter((tab) =>
+      ? inState
+      : inState.filter((tab) =>
           // derived.get()!: built from these same tabs
           tagTokens.every((token) => derived.get(tab.id)!.tags.some((tag) => tagMatches(tag, token))),
         );

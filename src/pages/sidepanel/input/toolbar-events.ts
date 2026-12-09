@@ -16,7 +16,7 @@ import {
   sortDirBtn,
   sortSelect,
 } from "../foundation/elements.ts";
-import { countsByFilter, searchCandidates } from "../model/index.ts";
+import { countsByFilter, searchCandidates, searchTokensOn, splitQuery } from "../model/index.ts";
 import type { FilterName } from "../model/index.ts";
 import { refresh, render } from "../foundation/scheduler.ts";
 import { canonicalDir, SORT_DIRECTIONS } from "../model/sort-direction.ts";
@@ -31,6 +31,14 @@ import { effectiveSort, parkedActive, parkedScope, state } from "../foundation/s
 const scrollByFilter = new Map<string, number>();
 const searchScrollByFilter = new Map<string, number>();
 
+function stateTyped(query: string): boolean {
+  if (!searchTokensOn(state.features)) {
+    return false;
+  }
+  const { states, unknown } = splitQuery(query, state.features);
+  return states.length + unknown.length > 0;
+}
+
 export function setQuery(value: string): void {
   if (value && !state.query) {
     scrollByFilter.set(state.filter, listEl.scrollTop); // entering search
@@ -44,7 +52,15 @@ export function setQuery(value: string): void {
       state.filterBeforeSearch = null;
     }
   }
+  // SEARCH_TOKENS: a :state token is itself the filter, so the list reads All from the moment one is
+  // typed (not persisted; the chip it replaced is back when the search ends) — whatever
+  // searchEmptyFilter says. Only that moment switches: a chip clicked afterwards stays
+  const hadState = stateTyped(state.query);
   state.query = value;
+  if (!hadState && stateTyped(value) && state.filter !== "all") {
+    state.filterBeforeSearch ??= state.filter;
+    state.filter = "all";
+  }
   // search narrowed the current filter to nothing while matches exist elsewhere:
   // auto-select All so the results aren't hidden behind the filter (not
   // persisted — the user didn't choose it)

@@ -2,7 +2,7 @@ import { everythingElseText } from "../../src/app/release-highlights.ts";
 import type { Scene } from "./index.ts";
 
 // Tabs with sound: a music page of the world starts playing (its address gets #play — the fake
-// pages hum while it is there, demo/fixture.ts), ":audio" finds it, the 🔊 chip lists it, the 🔊
+// pages hum while it is there, demo/fixture.ts), ":audio" finds it (":muted" when it had to be muted instead), the 🔊 chip lists it, the 🔊
 // after the host mutes it, the row menu unmutes, and when the sound stops the chip goes and the
 // list is back on the filter the chip replaced. A browser that reports no sound for the hum is
 // filmed with the tab muted through the API instead: the chip and 🔇 show all the same.
@@ -58,9 +58,9 @@ export const tabAudio: Scene = {
     }
     await stage.pause(600);
 
-    await stage.caption(":audio in the search finds the tabs that play or are muted", 700);
+    await stage.caption(":audio in the search finds the tabs that play, :muted the muted ones", 700);
     await stage.click(stage.panel.locator("#search"));
-    await stage.type(":audio");
+    await stage.type(playing ? ":audio" : ":muted");
     await stage.pause(1200);
     stage.check((await rowCount()) === 1, "tab-audio: :audio did not find exactly the playing tab");
     await stage.still("tab-audio-search");

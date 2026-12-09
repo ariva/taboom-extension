@@ -18,14 +18,21 @@ address, its states and its tags.
 ## Search and filters
 
 Search matches titles, addresses and tag names; several words must all match. A `#word`
-token searches tags only, and `:audio` keeps the tabs that play audio or are muted — the tokens
-combine with words and with each other (`:audio #work`). The Awake / Snoozed / Protected chips
+token searches tags only, and a `:word` token filters by state — `:snoozed`, `:pinned`, `:audio`,
+`:dup` and more; type `:` (or `#`) and a list under the search box offers them with live counts,
+completed from the keyboard. Tokens combine with words and with each other (`:audio #work`),
+and `:!` turns one around (`:!pinned`). The Awake / Snoozed / Protected chips
 carry live counts, the Tags chip opens a picker to show only tabs carrying one of the ticked
 tags, and a 🔊 chip appears while any tab has sound (see **Tab audio** under [Actions and duplicates](#actions-and-duplicates)).
 
 <p>
   <img src="assets/features/chrome/search-words.png" alt="Search - several words" width="360">
   <img src="assets/features/chrome/search-tag.png" alt="Search - #tag token" width="360">
+</p>
+<p>
+  <img src="assets/features/chrome/search-tokens-list.png" alt="Search - a colon lists the state filters with counts" width="360">
+  <img src="assets/features/chrome/search-tokens-combined.png" alt="Search - two state filters combined" width="360">
+  <img src="assets/features/chrome/search-tokens-tags.png" alt="Search - # lists the tags with counts" width="360">
 </p>
 <p>
   <img src="assets/features/chrome/filters-protected.png" alt="Filters - Protected chip" width="360">
@@ -159,9 +166,9 @@ icon turns 🔇; click again to unmute. The row menu has **Mute** / **Unmute** t
 While any tab plays or is muted, a **🔊 N** chip joins the filters and lists those tabs; when the last sound
 stops, the chip goes and the list is back on the filter it replaced.
 
-**`:audio` in the search** finds the same tabs — every tab that plays or is muted — from the keyboard: type
-`:audio` (or just `:au`), alone or with words and `#tags` (`:audio #work`). Any other `:word` stays ordinary
-text, so `:8080` still finds a port.
+**`:audio` and `:muted` in the search** find them from the keyboard: `:audio` the tabs that are playing,
+`:muted` the muted ones (`:au` / `:mu` are enough), alone or with words and `#tags` (`:audio #work`) —
+two of the state filters the search offers when you type `:`.
 
 <p>
   <img src="assets/features/chrome/tab-audio-search.png" alt="Search - :audio finds the tab playing audio" width="360">
