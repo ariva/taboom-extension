@@ -118,6 +118,41 @@ export const searchHistory: Scene = {
   },
 };
 
+// Long lists (the demo's own is one: some 500 tabs): from 300 tabs on the search waits for a typing
+// pause, and one character alone waits for Enter.
+export const searchBuffer: Scene = {
+  id: "search-buffer",
+  settings: "#experimental_fuzzySearch",
+  title: "Search that waits in long lists",
+  feature: everythingElseText("search-filters"),
+  covers: /typing (buffer|pause)|long lists?|one (letter|character)/i,
+  async run(stage) {
+    const box = stage.panel.locator("#search");
+    const rows = () => stage.panel.evaluate(() => document.querySelectorAll(".row").length);
+    const hinted = () => stage.panel.evaluate(() => document.getElementById("search-hint")?.hidden === false);
+    const whole = await rows();
+    await stage.caption("Hundreds of tabs: one letter is not searched — the box says which key does", 800);
+    await stage.click(box);
+    await stage.press("Escape"); // the click on the empty box listed the previous searches
+    await stage.type("r");
+    await stage.pause(1300);
+    stage.check((await hinted()) && (await rows()) === whole, "search-buffer: one letter was searched, or no hint");
+    await stage.still("search-buffer-hint");
+    await stage.caption("Enter searches it anyway", 600);
+    await stage.press("Enter");
+    await stage.pause(1000);
+    stage.check((await rows()) < whole, "search-buffer: Enter did not search the one letter");
+    await stage.caption("More letters: the list follows when you pause, not on every key", 800);
+    await stage.type("eport");
+    await stage.pause(1200);
+    const found = await rows();
+    stage.check(found > 0 && found < whole, `search-buffer: "report" shows ${found} of ${whole} rows`);
+    await stage.still("search-buffer-found");
+    await stage.press("Escape");
+    await stage.caption("", 300);
+  },
+};
+
 export const filters: Scene = {
   id: "filters",
   settings: "#rules",

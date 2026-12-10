@@ -5,6 +5,7 @@
 export * from "./derived.ts";
 export * from "./search.ts";
 export * from "./search-tokens.ts";
+export * from "./search-buffer.ts";
 export * from "./filters.ts";
 export * from "./groups.ts";
 export * from "./windows.ts";

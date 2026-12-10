@@ -61,6 +61,16 @@ h1 { font-size: 1.08rem; margin: 0; }
 #search-clear svg { width: 0.75rem; height: 0.75rem; }
 #search-clear:hover { background: var(--hover); color: inherit; }
 .search-box:has(#search:not(:placeholder-shown)) #search-clear { display: inline-flex; }
+/* typing buffer: one character in a long list is not searched — says which key does */
+#search-hint {
+  position: absolute;
+  right: 1.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.6875rem;
+  color: var(--muted);
+  pointer-events: none;
+}
 
 #search:focus {
   outline: none;

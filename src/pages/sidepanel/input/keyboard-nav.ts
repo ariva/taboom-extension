@@ -11,7 +11,7 @@ import { filterBar, listEl, searchInput } from "../foundation/elements.ts";
 import { isPopoverOpen } from "../history/history-nav.ts";
 import { render } from "../foundation/scheduler.ts";
 import { CURSOR_HEADER, HEADER_STOPS, state } from "../foundation/state.ts";
-import { clearSearch, setFilter } from "./toolbar-events.ts";
+import { clearSearch, flushTyped, setFilter } from "./toolbar-events.ts";
 
 const HEADER_KEYS = new Set(["ArrowLeft", "ArrowRight", " ", "Enter"]);
 
@@ -35,6 +35,14 @@ export function initKeyboardNav(): void {
         return;
       }
       clearSearch();
+      return;
+    }
+    // text still in the typing buffer is searched first: the key acts on its results, as it would
+    // without the buffer. Enter in the box on one held-back character only searches it
+    const actsOnResults = event.key === "Enter" || event.key.startsWith("Arrow");
+    const asksForSearch = event.key === "Enter" && document.activeElement === searchInput;
+    if (actsOnResults && flushTyped(asksForSearch)) {
+      event.preventDefault();
       return;
     }
     const keyboardNav = featureEnabled(state.features, "SIDEBAR_KEYBOARD_NAVIGATION");

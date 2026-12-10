@@ -3,8 +3,9 @@
 // is offered behind the caret (selected, so the next key replaces it) and the matching ones are
 // listed under the box (#search-history-pop), the first one highlighted — the list works like the
 // :token one (search-suggest.ts): ↓ ↑ move, Enter or Tab searches the highlighted entry, Esc closes
-// the list. The offered tail is not part of the search until it is accepted: state.query — what
-// filters, what the other panels get, what is recorded — stays the typed text.
+// the list. The offered tail is not part of the search until it is accepted: what filters, what the
+// other panels get, what is recorded stays the typed text (typedQuery(): in a heavy list the search
+// itself follows it a moment later, toolbar-events.ts).
 import { featureEnabled } from "../../../app/core.ts";
 import {
   inlineCompletion,
@@ -20,7 +21,7 @@ import { state } from "../foundation/state.ts";
 import { highlightRanges } from "../model/index.ts";
 import { setTextWithMarks } from "../render/row.ts";
 import { isSearchSuggestOpen, placeUnderSearch } from "./search-suggest.ts";
-import { setQuery } from "./toolbar-events.ts";
+import { flushTyped, setQuery, typedQuery } from "./toolbar-events.ts";
 
 const pop = getElementById("search-history-pop");
 // right of the box: shows / hides the list with the mouse; dead while nothing is remembered
@@ -60,8 +61,8 @@ function write(edit: (list: string[]) => string[] | undefined): void {
 // the completion offered behind the caret: the box holds more than the query, and that rest is selected
 function tailOffered(): boolean {
   const { value, selectionStart, selectionEnd } = searchInput;
-  const longer = value.length > state.query.length && value.startsWith(state.query);
-  return longer && selectionStart === state.query.length && selectionEnd === value.length;
+  const longer = value.length > typedQuery().length && value.startsWith(typedQuery());
+  return longer && selectionStart === typedQuery().length && selectionEnd === value.length;
 }
 
 function close(): void {
@@ -84,14 +85,14 @@ function markHighlighted(): void {
 // the box back to the search that filters: a tail that was offered and not accepted goes
 function dropTail(): void {
   if (tailOffered()) {
-    searchInput.value = state.query;
+    searchInput.value = typedQuery();
   }
 }
 
 // `whole`: asked for by the button — when nothing remembered matches the text, everything is listed
 // instead of nothing
 function open(whole = false): void {
-  const matching = limit() > 0 && !isSearchSuggestOpen() ? matchingSearches(history, state.query) : [];
+  const matching = limit() > 0 && !isSearchSuggestOpen() ? matchingSearches(history, typedQuery()) : [];
   const found = whole && matching.length === 0 && limit() > 0 ? matchingSearches(history, "") : matching;
   if (found.length === 0) {
     close();
@@ -101,7 +102,7 @@ function open(whole = false): void {
   entries = found;
   highlighted = 0;
   pop.textContent = "";
-  const typed = state.query.trim().toLocaleLowerCase();
+  const typed = typedQuery().trim().toLocaleLowerCase();
   for (const [index, entry] of entries.entries()) {
     const item = document.createElement("div");
     item.className = "search-suggest";
@@ -166,12 +167,12 @@ function onInput(event: Event): void {
   const atEnd = searchInput.selectionStart === searchInput.value.length;
   // never while deleting (Backspace must not bring the tail back), mid-word, or under a :token list
   const offers = typing && !(event as Partial<InputEvent>).isComposing && atEnd && !isSearchSuggestOpen();
-  const tail = offers ? inlineCompletion(history, state.query) : undefined;
+  const tail = offers ? inlineCompletion(history, typedQuery()) : undefined;
   if (tail !== undefined) {
-    searchInput.value = state.query + tail;
-    searchInput.setSelectionRange(state.query.length, searchInput.value.length);
+    searchInput.value = typedQuery() + tail;
+    searchInput.setSelectionRange(typedQuery().length, searchInput.value.length);
   }
-  if (state.query === "") {
+  if (typedQuery() === "") {
     close(); // emptied by typing: the whole list is for a click or Alt+↓, not for every Backspace
   } else {
     open();
@@ -224,6 +225,7 @@ function onBlur(): void {
   dropTail(); // never accepted
   if (limit() > 0) {
     const max = limit();
+    flushTyped(); // text still waiting is the search being left
     write((list) => rememberSearch(list, state.query, max));
   }
 }
@@ -249,7 +251,7 @@ export function initSearchHistory(): void {
   // a click into the box: the empty one shows every remembered search; with a tail offered the
   // click moved the caret, which accepts what is shown
   searchInput.addEventListener("click", () => {
-    if (searchInput.value !== state.query) {
+    if (searchInput.value !== typedQuery()) {
       setQuery(searchInput.value);
     }
     if (searchInput.value === "") {

@@ -16,7 +16,15 @@ import {
   sortDirBtn,
   sortSelect,
 } from "../foundation/elements.ts";
-import { countsByFilter, searchCandidates, searchTokensOn, splitQuery } from "../model/index.ts";
+import {
+  countsByFilter,
+  searchCandidates,
+  searchIsHeavy,
+  searchTokensOn,
+  splitQuery,
+  tooShortToSearch,
+  TYPING_BUFFER_MS,
+} from "../model/index.ts";
 import type { FilterName } from "../model/index.ts";
 import { refresh, render } from "../foundation/scheduler.ts";
 import { canonicalDir, SORT_DIRECTIONS } from "../model/sort-direction.ts";
@@ -39,7 +47,51 @@ function stateTyped(query: string): boolean {
   return states.length + unknown.length > 0;
 }
 
+// Typing buffer: in a heavy list (model/search-buffer.ts) the box's text becomes the search once
+// the keys rest, and one character alone never does (the list stays whole; Enter searches it).
+// `typed` is that text while it is not the search — waiting, or held back. Every other way to
+// search (a picked suggestion, the ✕, another panel's text) goes through setQuery and is immediate.
+const searchHint = getElementById("search-hint");
+let typed: string | undefined;
+let typingTimer: ReturnType<typeof setTimeout> | undefined;
+
+// what the user typed, searched yet or not
+export function typedQuery(): string {
+  return typed ?? state.query;
+}
+
+function heldBack(): boolean {
+  return typed !== undefined && tooShortToSearch(typed, state.allTabs.length);
+}
+
+// Typed text becomes the search now: before a key acts on the results (keyboard-nav.ts) and when
+// the wait is over. `force` searches a held-back character too — true when that happened, so the
+// Enter that asked for it does nothing else.
+export function flushTyped(force = false): boolean {
+  clearTimeout(typingTimer);
+  if (typed === undefined) {
+    return false;
+  }
+  const forced = force && heldBack();
+  const value = heldBack() && !force ? "" : typed; // held back: nothing is searched meanwhile
+  if (value === typed) {
+    typed = undefined;
+  }
+  if (value !== state.query) {
+    applyQuery(value);
+  }
+  searchHint.hidden = !heldBack();
+  return forced;
+}
+
 export function setQuery(value: string): void {
+  clearTimeout(typingTimer);
+  typed = undefined; // older than this text
+  searchHint.hidden = true;
+  applyQuery(value);
+}
+
+function applyQuery(value: string): void {
   if (value && !state.query) {
     scrollByFilter.set(state.filter, listEl.scrollTop); // entering search
     state.searchCollapsedGroups.clear(); // every search starts fully expanded
@@ -166,7 +218,14 @@ export function adoptSharedSearch(text: string | undefined): void {
 }
 
 searchInput.addEventListener("input", () => {
-  setQuery(searchInput.value);
+  if (!searchIsHeavy(state.allTabs.length)) {
+    setQuery(searchInput.value); // a short list redraws in a few ms: no wait
+    return;
+  }
+  typed = searchInput.value;
+  searchHint.hidden = !heldBack();
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(flushTyped, TYPING_BUFFER_MS);
 });
 
 // the box's own ✕ and Esc: empty the box, drop the query, keep typing possible at once

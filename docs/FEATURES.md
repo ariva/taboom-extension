@@ -38,6 +38,13 @@ kept — 0 remembers nothing.
   <img src="assets/features/chrome/search-history-inline.png" alt="Search - a previous search completed behind the caret" width="360">
   <img src="assets/features/chrome/search-history-list.png" alt="Search - the list of previous searches" width="360">
 </p>
+With 300 or more tabs the list is searched when you pause typing, not on every key, and one letter alone
+waits for `Enter` — the box says so.
+
+<p>
+  <img src="assets/features/chrome/search-buffer-hint.png" alt="Search - one letter in a long list waits for Enter" width="360">
+  <img src="assets/features/chrome/search-buffer-found.png" alt="Search - the list after a typing pause" width="360">
+</p>
 <p>
   <img src="assets/features/chrome/search-tokens-list.png" alt="Search - a colon lists the state filters with counts" width="360">
   <img src="assets/features/chrome/search-tokens-combined.png" alt="Search - two state filters combined" width="360">
