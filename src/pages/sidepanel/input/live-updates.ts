@@ -136,6 +136,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     "updateAvailable",
     "dismissedUpdate",
     "windowSessionMap", // identity bookkeeping churns on every tab event
+    "searchHistory", // the search box keeps its own copy (search-history.ts): no row shows it
   ];
   // windowProfiles churns the same way (fingerprints rewritten per tab event) but also carries the
   // names / colors / pins another panel or the worker's restart recovery may change: refresh on those only

@@ -29,6 +29,15 @@ tags, and a 🔊 chip appears while any tab has sound (see **Tab audio** under [
   <img src="assets/features/chrome/search-words.png" alt="Search - several words" width="360">
   <img src="assets/features/chrome/search-tag.png" alt="Search - #tag token" width="360">
 </p>
+The panel also remembers your searches: type the first letters and the newest matching one is offered
+in the box and heads the list under it (`Enter` or `Tab` takes it, the arrows pick another), click the empty box
+for the whole list. Settings sets how many are
+kept — 0 remembers nothing.
+
+<p>
+  <img src="assets/features/chrome/search-history-inline.png" alt="Search - a previous search completed behind the caret" width="360">
+  <img src="assets/features/chrome/search-history-list.png" alt="Search - the list of previous searches" width="360">
+</p>
 <p>
   <img src="assets/features/chrome/search-tokens-list.png" alt="Search - a colon lists the state filters with counts" width="360">
   <img src="assets/features/chrome/search-tokens-combined.png" alt="Search - two state filters combined" width="360">

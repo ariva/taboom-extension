@@ -47,6 +47,7 @@ export const DEFAULTS = {
     theme: "auto", // "auto" | "light" | "dark"
     historyNav: "traditional", // "disabled" | "traditional" | "compact" (legacy: true/false)
     searchEmptyFilter: "keep", // "keep" | "all" — when search matches are hidden by the current filter
+    searchHistoryLimit: 100, // remembered searches, 0–1000; 0 = no memory (app/search-history.ts)
     tagPickOrder: "stored", // "stored" | "name" | "used" | "table" — the order of every tag picker list
     hideUpdateBanner: false, // suppress the new-version banner in the side panel
     windowNamesEnabled: true, // WINDOW_NAMES flag: show custom window names/colors (user toggle)

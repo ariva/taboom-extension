@@ -291,8 +291,10 @@ main.compact .row.in-group { padding: 0.1875rem 0.5rem 0.1875rem 1.5625rem; }
 #hover-tip .tip-list { margin: 0; padding-left: 1.125rem; }
 #hover-tip .tip-list li + li { margin-top: 0.25rem; }
 #hover-tip .tip-url { color: var(--muted); font-size: 0.9em; overflow-wrap: anywhere; }
-/* search-match highlight — bold yellow text, no background (rows + hover tip) */
+/* search-match highlight — bold yellow text, no background (rows, hover tip, the lists under the search box) */
 .row mark,
+#search-pop mark,
+#search-history-pop mark,
 #hover-tip mark {
   background: none;
   font-weight: 700;
@@ -777,9 +779,9 @@ main.compact .row.in-group.in-split { padding-left: 2.5rem; }
 #update-banner button:hover, #restore-banner button:hover { background: rgb(0 0 0 / 0.15); }
 
 /* history dropdown button: caret-down-over-list normally, caret-up while open */
-#hist-list-btn .caret-open { display: none; }
-#hist-list-btn.open .caret-closed { display: none; }
-#hist-list-btn.open .caret-open { display: block; }
+#hist-list-btn .caret-open, #search-history-btn .caret-open { display: none; }
+#hist-list-btn.open .caret-closed, #search-history-btn.open .caret-closed { display: none; }
+#hist-list-btn.open .caret-open, #search-history-btn.open .caret-open { display: block; }
 
 /* tab history nav: arrows + popover list right of search */
 .search-row { display: flex; gap: 0.25rem; align-items: center; }
@@ -868,6 +870,7 @@ body.tag-picking #hover-tip { pointer-events: none; }
 /* TAGS: the chip's picker (under the chip) and the row menu's Tag URL… picker (at the click) — one tick per tag */
 #tags-pop,
 #search-pop,
+#search-history-pop,
 #tag-assign-pop {
   position: fixed;
   margin: 0;
@@ -890,8 +893,16 @@ body.tag-picking #hover-tip { pointer-events: none; }
 #tags-pop .tag-pick .tag-name, #tag-assign-pop .tag-pick .tag-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #tags-pop .tag-pick.off .tag-name { text-decoration: line-through; color: var(--muted); } /* a disabled tag, still tickable */
 /* SEARCH_TOKENS: the suggestions under the search box — the highlight is the keyboard's, the hover the mouse's */
-#search-pop .search-suggest { display: flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.375rem; border-radius: var(--radius-s); cursor: pointer; }
-#search-pop .search-suggest:hover, #search-pop .search-suggest[aria-selected="true"] { background: var(--badge-bg); }
+#search-pop .search-suggest, #search-history-pop .search-suggest { display: flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.375rem; border-radius: var(--radius-s); cursor: pointer; }
+#search-pop .search-suggest:hover, #search-pop .search-suggest[aria-selected="true"],
+#search-history-pop .search-suggest:hover, #search-history-pop .search-suggest[aria-selected="true"] { background: var(--badge-bg); }
+/* SEARCH_HISTORY: an entry is its text and a ✕ that forgets it; the last row forgets them all */
+#search-history-pop .suggest-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#search-history-pop .history-forget { flex: none; border: none; background: none; color: var(--muted); font: inherit; line-height: 1; padding: 0.125rem 0.25rem; border-radius: 0.25rem; cursor: pointer; }
+#search-history-pop .history-forget:hover { background: var(--border); color: inherit; }
+#search-history-pop .history-clear { display: block; width: 100%; margin-top: 0.25rem; padding: 0.25rem 0.375rem; border: none; border-top: 1px solid var(--border); background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; }
+#search-history-pop .history-clear:hover { color: inherit; }
+#search-history-pop .history-clear[aria-selected="true"] { background: var(--badge-bg); color: inherit; border-radius: var(--radius-s); } /* reached with the arrows: Enter forgets all */
 #search-pop .suggest-text { flex: none; }
 #search-pop .suggest-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 #search-pop .suggest-count { flex: none; margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }

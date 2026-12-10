@@ -2,7 +2,7 @@
 // forgetting the undo history (no confirm).
 // (Clear protected sites / keep-alive marks live in their own cards, with Restore.)
 import { DEFAULTS } from "../../app/core.ts";
-import { clearRemovalTrash, localStore, saveState } from "../../app/storage.ts";
+import { clearRemovalTrash, editSearchHistory, localStore, saveState } from "../../app/storage.ts";
 import { getElementById } from "../../lib/dom.ts";
 import { flashSaved, render } from "./page-state.ts";
 import { applyTheme } from "./ui-prefs.ts";
@@ -36,12 +36,13 @@ export function initDangerZone(): void {
   getElementById("restore-defaults").addEventListener("click", async () => {
     if (
       !confirm(
-        "Restore all settings to their defaults? Protected sites, keep-alive marks, parked windows and tags are kept.",
+        "Restore all settings to their defaults? Protected sites, keep-alive marks, parked windows and tags are kept; the remembered searches are deleted.",
       )
     ) {
       return;
     }
     await saveState(structuredClone({ settings: DEFAULTS.settings, ui: DEFAULTS.ui }));
+    await editSearchHistory((list) => (list.length > 0 ? [] : undefined)); // a reset leaves no typed text behind
     applyTheme(DEFAULTS.ui.theme);
     flashSaved();
     render();

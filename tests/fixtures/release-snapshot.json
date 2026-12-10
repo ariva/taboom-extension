@@ -7,7 +7,7 @@
     "background/service-worker.js",
     "chunks/capabilities.js",
     "chunks/panel.js",
-    "chunks/snooze-now.js",
+    "chunks/search-history.js",
     "chunks/toolbar-icon.js",
     "features.json",
     "icons/colors/black/icon16.png",

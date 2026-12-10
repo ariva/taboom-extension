@@ -224,6 +224,20 @@ async function restoreProtectionRulesNow(): Promise<boolean> {
   return true;
 }
 
+// ---------- remembered searches: the only writer of storage.local.searchHistory ----------
+
+// The panel's record / remove / clear and Settings' trim all go through here with a pure edit
+// (app/search-history.ts). False when the edit changes nothing: no write, no storage event
+export async function editSearchHistory(edit: (list: string[]) => string[] | undefined): Promise<boolean> {
+  const { searchHistory = [] } = await localStore.get("searchHistory");
+  const next = edit(searchHistory);
+  if (!next) {
+    return false;
+  }
+  await localStore.set({ searchHistory: next });
+  return true;
+}
+
 // ---------- custom tab names: the only writers of storage.local.tabNames ----------
 
 // the row menu's Rename tab and the Settings row edits / Add / drag. False when nothing changed

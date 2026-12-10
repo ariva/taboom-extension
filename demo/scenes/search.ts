@@ -77,6 +77,47 @@ export const searchTokens: Scene = {
   },
 };
 
+// Remembered searches: a search is kept when the box loses the focus, completed behind the caret
+// the next time its first letters are typed, and listed under the box on a click.
+export const searchHistory: Scene = {
+  id: "search-history",
+  settings: "#searchHistoryLimit",
+  title: "Previous searches, one key away",
+  feature: everythingElseText("search-filters"),
+  covers: /search history|previous searches|remember(s|ed)? (the )?(last )?searches/i,
+  async run(stage) {
+    const box = stage.panel.locator("#search");
+    const listed = () =>
+      stage.panel.evaluate(() => document.querySelectorAll("#search-history-pop .search-suggest").length);
+    await stage.caption("The panel remembers your searches", 1000);
+    await stage.click(box);
+    for (const text of ["quarterly report", "recipes"]) {
+      await stage.type(text);
+      await stage.pause(600);
+      await stage.press("ArrowDown"); // the focus leaves the box: the search is recorded
+      await stage.pause(300);
+      await stage.press("Escape");
+    }
+    await stage.caption("Type the first letters — the rest is offered, Enter or Tab takes it", 800);
+    await stage.type("qu");
+    await stage.pause(1200);
+    const offered = await box.inputValue();
+    stage.check(offered === "quarterly report", `search-history: "qu" was completed to "${offered}"`);
+    await stage.still("search-history-inline");
+    await stage.press("Enter");
+    await stage.pause(1000);
+    await stage.press("Escape");
+    await stage.caption("Click the empty box (or Alt+↓) for the whole list — arrows and Enter pick, ✕ forgets", 800);
+    await stage.click(box);
+    await stage.pause(1200);
+    stage.check((await listed()) >= 2, "search-history: a click on the empty box did not list the searches");
+    await stage.still("search-history-list");
+    await stage.press("Escape");
+    await stage.caption("Settings sets how many are kept — 0 remembers nothing", 1400);
+    await stage.caption("", 300);
+  },
+};
+
 export const filters: Scene = {
   id: "filters",
   settings: "#rules",

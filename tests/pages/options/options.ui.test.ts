@@ -675,6 +675,51 @@ test("UI - Options - Hidden-matches dropdown visible only with SEARCH_AUTO_SELEC
   );
 });
 
+test("UI - Options - SEARCH_HISTORY: the limit field stores 0–1000, trims the remembered list, 0 deletes it; Restore defaults deletes it too", async () => {
+  const { applyExperimental, featureEnabled } = await import("../../../src/app/core.ts");
+  const enabled = featureEnabled(
+    applyExperimental(RAW_FEATURES, stored.ui?.showExperimental ?? false),
+    "SEARCH_HISTORY",
+  );
+  assert.equal(byId("searchHistoryLimit-label").hidden, !enabled, "the field follows the flag");
+  if (!enabled) {
+    return;
+  }
+  const field = byId<HTMLInputElement>("searchHistoryLimit");
+  const history = stored as { searchHistory?: string[] };
+  const set = async (value: string) => {
+    field.value = value;
+    field.dispatchEvent(new window.Event("change", { bubbles: true }));
+    await tick();
+    await tick();
+  };
+  assert.equal(field.value, "100", "100 searches by default");
+  history.searchHistory = ["d", "c", "b", "a"];
+  await set("2");
+  assert.equal(stored.ui.searchHistoryLimit, 2);
+  assert.deepEqual(history.searchHistory, ["d", "c"], "a smaller limit keeps the newest");
+  await set("5000");
+  assert.equal(stored.ui.searchHistoryLimit, 1000, "capped");
+  assert.equal(field.value, "1000", "the field shows what was stored");
+  assert.deepEqual(history.searchHistory, ["d", "c"], "a larger limit changes nothing");
+  await set("0");
+  assert.equal(stored.ui.searchHistoryLimit, 0);
+  assert.deepEqual(history.searchHistory, [], "0 = no memory: the list is deleted");
+  await set("100");
+
+  history.searchHistory = ["x"];
+  const realConfirm = window.confirm;
+  window.confirm = () => true;
+  byId("restore-defaults").click();
+  await tick();
+  await tick();
+  await tick();
+  window.confirm = realConfirm;
+  assert.deepEqual(history.searchHistory, [], "a reset leaves no typed text behind");
+  assert.equal(stored.ui.searchHistoryLimit, 100);
+  assert.match(byId("restore-defaults").previousElementSibling?.textContent ?? "", /remembered searches are deleted/);
+});
+
 test("UI - Options - Panel view toggle: on (shared) by default, off stores ui.panelView independent", async () => {
   const toggle = byId<HTMLInputElement>("panelView");
   assert.equal(toggle.type, "checkbox", "a toggle, not a dropdown");

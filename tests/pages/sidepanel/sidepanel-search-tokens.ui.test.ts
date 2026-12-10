@@ -94,6 +94,11 @@ test("UI - Search tokens - ':' lists the states with counts; arrows move, Enter 
   assert.deepEqual(sorted(shown()), ["2", "4"], "the half-typed token already filters as the highlighted entry");
   type(":p");
   assert.equal(selected(), ":protected");
+  assert.deepEqual(
+    qa(byId("search-pop"), ".suggest-text mark").map((mark) => mark.textContent),
+    [":p", ":p"],
+    "the typed part of every entry is marked",
+  );
   key("ArrowDown");
   assert.equal(selected(), ":pinned");
   assert.ok(document.querySelector(".row.cursor") === null || shown().length === 0, "the arrow stayed in the list");

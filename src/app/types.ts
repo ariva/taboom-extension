@@ -159,6 +159,7 @@ export interface UiPrefs {
   theme: "auto" | "light" | "dark";
   historyNav: HistoryNav;
   searchEmptyFilter: "keep" | "all";
+  searchHistoryLimit: number; // SEARCH_HISTORY: how many searches the panel remembers (0–1000); 0 = none, and none are kept
   hideUpdateBanner: boolean;
   windowNamesEnabled: boolean;
   onExtensionUpdate: "auto" | "banner" | "none";
@@ -199,6 +200,7 @@ export interface LocalStorageSchema {
   tagTrash: Removal<TagRemoval>[]; // removed tags / tagged pages, newest last — Restore last removal
   tabNames: TabName[];
   tabNamesTrash: Removal<TabName>[]; // removed name rules, newest last — Restore last removal
+  searchHistory: string[]; // SEARCH_HISTORY: the side panel's searches, newest first (app/search-history.ts)
   windowProfiles: WindowProfiles;
   tabHistory: TabHistory;
   perfMetrics: PerfMetrics;

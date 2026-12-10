@@ -1,7 +1,8 @@
 // Appearance + behaviour prefs (state.ui): fills the fields, hides the ones whose feature
 // flag is off, applies the theme, and persists each change through one merge point.
 import { applyExperimental, featureEnabled, resolveColorScheme, resolveNavMode } from "../../app/core.ts";
-import { loadState, saveState } from "../../app/storage.ts";
+import { clampSearchHistoryLimit, SEARCH_HISTORY_DEFAULT, trimSearches } from "../../app/search-history.ts";
+import { editSearchHistory, loadState, saveState } from "../../app/storage.ts";
 import type { AppState, FeatureName, UiPrefs } from "../../app/types.ts";
 import { getElementById, mustQuery } from "../../lib/dom.ts";
 import { capabilities } from "../../lib/platform/capabilities.ts";
@@ -16,6 +17,10 @@ export function renderUiPrefs(state: AppState): void {
   getElementById("sortDirMode").value = state.ui.sortDirMode ?? "default";
   getElementById("groupByWindowTabsOrder").value = state.ui.groupByWindowTabsOrder ?? "same-as-window";
   getElementById("searchEmptyFilter").value = state.ui.searchEmptyFilter ?? "keep";
+  const historyLimit = getElementById("searchHistoryLimit");
+  if (!isBeingTyped(historyLimit)) {
+    historyLimit.value = String(state.ui.searchHistoryLimit ?? SEARCH_HISTORY_DEFAULT); // mid-typing the text stays
+  }
   getElementById("panelView").checked = (state.ui.panelView ?? "shared") === "shared"; // the toggle stands for the stored mode
   getElementById("tagPickOrder").value = state.ui.tagPickOrder ?? "stored";
   getElementById("theme").value = state.ui.theme ?? "auto";
@@ -46,6 +51,7 @@ export function renderUiPrefs(state: AppState): void {
     mustQuery(document, `#historyNav option[value="${value}"]`).hidden = !featureEnabled(appliedFeatures, flag);
   }
   getElementById("searchEmptyFilter-label").hidden = !featureEnabled(appliedFeatures, "SEARCH_AUTO_SELECT_ALL");
+  getElementById("searchHistoryLimit-label").hidden = !featureEnabled(appliedFeatures, "SEARCH_HISTORY");
   // offered only when experimental features are on AND FUZZY_SEARCH is enabled
   // BECAUSE of that opt-in (raw flag off, resolved flag on) — once the flag
   // ships enabled the pref is ignored and the toggle goes away
@@ -147,6 +153,17 @@ const UI_FIELDS: UiField[] = [
   { id: "sortDirMode", prop: "value" },
   { id: "groupByWindowTabsOrder", prop: "value" },
   { id: "searchEmptyFilter", prop: "value" },
+  {
+    id: "searchHistoryLimit",
+    prop: "value",
+    parse: clampSearchHistoryLimit,
+    // the field shows what was stored (a typed 5000 reads 1000), and a smaller limit cuts the
+    // remembered list at once — 0 deletes it: off means nothing is kept
+    apply: (limit, input) => {
+      input.value = String(limit);
+      void editSearchHistory((list) => trimSearches(list, Number(limit)));
+    },
+  },
   {
     id: "panelView",
     prop: "checked",

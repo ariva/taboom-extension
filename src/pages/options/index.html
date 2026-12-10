@@ -488,6 +488,9 @@
         <option value="all">Switch to the All filter</option>
       </select>
     </label>
+    <label id="searchHistoryLimit-label" hidden>Remember the last
+      <input type="number" id="searchHistoryLimit" min="0" max="1000" step="1" />
+      searches <span class="muted">(offered under the side panel's search box and completed while you type; 0 = remember nothing — the list is deleted; at most 1000. Kept on this device only)</span></label>
     <label><input type="checkbox" id="panelView" /> Share filter, scope, sort and search across side panels <span class="muted">(every open panel follows a change; off = each panel keeps its own view)</span></label>
     <label><input type="checkbox" id="showDisabledInPanel" /> Show disabled tags, disabled protected sites and paused keep-alive marks in the side panel <span class="muted">(struck through on the rows, in the hover tip and in the Tags picker; off = hidden until switched on again)</span></label>
     <label>Tab order within window groups
@@ -560,7 +563,7 @@
     <h2>Data</h2>
     <p class="muted">Forgets every undoable removal (protected sites, keep-alive marks, removed parked windows, tags): the Restore / Undo buttons go away. Disabled when there is nothing to forget.</p>
     <button id="delete-restore-data">Clear restore data</button>
-    <p class="muted">Restores all settings and appearance to their defaults. Protected sites, keep-alive marks, parked windows and tags stay unchanged.</p>
+    <p class="muted">Restores all settings and appearance to their defaults. Protected sites, keep-alive marks, parked windows and tags stay unchanged. The remembered searches are deleted.</p>
     <button id="restore-defaults">Restore default settings</button>
     <p class="muted">Removes everything: settings, protected sites, keep-alive marks, parked windows, tags, window names and colors, tab history and the undo data. Cannot be undone.</p>
     <button id="danger">Delete all Extension data</button>

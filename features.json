@@ -18,6 +18,7 @@
   "GROUP_BY_URL": { "enabled": true },
   "SEARCH_AUTO_SELECT_ALL": { "enabled": true },
   "SEARCH_TOKENS": { "enabled": true },
+  "SEARCH_HISTORY": { "enabled": true },
   "OPTION_COLLAPSABLE_CHANGE_LOG_ITEMS": { "enabled": false },
   "FUZZY_SEARCH": { "enabled": false, "experimental": false },
   "KEEP_ALIVE": { "enabled": true, "experimental": false },

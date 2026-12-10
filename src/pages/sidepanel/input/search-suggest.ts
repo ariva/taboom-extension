@@ -5,7 +5,8 @@ import { orderedTags, tagColorHex } from "../../../app/tags.ts";
 import { closest, getElementById } from "../../../lib/dom.ts";
 import { searchInput } from "../foundation/elements.ts";
 import { parkedScope, state } from "../foundation/state.ts";
-import { duplicateKeysOf, searchCandidates, searchTokensOn, stateTokens } from "../model/index.ts";
+import { duplicateKeysOf, highlightRanges, searchCandidates, searchTokensOn, stateTokens } from "../model/index.ts";
+import { setTextWithMarks } from "../render/row.ts";
 import {
   type CaretToken,
   completeToken,
@@ -29,6 +30,15 @@ let dismissed = false;
 
 export function isSearchSuggestOpen(): boolean {
   return entries.length > 0;
+}
+
+// under the search box, as wide as it at least — call after the show: a hidden popover has no width
+// (the remembered-searches list, search-history.ts, sits in the same place)
+export function placeUnderSearch(list: HTMLElement): void {
+  const anchor = (closest(searchInput, ".search-box") ?? searchInput).getBoundingClientRect();
+  list.style.top = `${anchor.bottom + 4}px`;
+  list.style.left = `${Math.max(4, Math.min(anchor.left, window.innerWidth - list.offsetWidth - 4))}px`;
+  list.style.minWidth = `${anchor.width}px`;
 }
 
 function close(): void {
@@ -62,7 +72,7 @@ function markHighlighted(): void {
   pop.children[highlighted]?.scrollIntoView?.({ block: "nearest" });
 }
 
-function fill(): void {
+function fill(typed: string): void {
   pop.textContent = "";
   for (const [index, entry] of entries.entries()) {
     const item = document.createElement("div");
@@ -78,7 +88,8 @@ function fill(): void {
     }
     const text = document.createElement("span");
     text.className = "suggest-text";
-    text.textContent = entry.text;
+    // the typed part of the entry is marked, like a match in a row
+    setTextWithMarks(text, entry.text, typed.length > 1 ? highlightRanges(entry.text, [typed]) : undefined);
     const label = document.createElement("span");
     label.className = "suggest-label";
     // a tag whose name is the token itself says it once
@@ -106,16 +117,12 @@ function update(): void {
   entries = found;
   token = at;
   highlighted = 0;
-  fill();
+  fill(typed);
   if (!wasOpen) {
     pop.showPopover?.(); // a second show while open would throw
     searchInput.setAttribute("aria-expanded", "true");
   }
-  // under the search box, as wide as it at least (measured after the show: a hidden popover has no width)
-  const anchor = (closest(searchInput, ".search-box") ?? searchInput).getBoundingClientRect();
-  pop.style.top = `${anchor.bottom + 4}px`;
-  pop.style.left = `${Math.max(4, Math.min(anchor.left, window.innerWidth - pop.offsetWidth - 4))}px`;
-  pop.style.minWidth = `${anchor.width}px`;
+  placeUnderSearch(pop);
 }
 
 function pick(index: number): void {
