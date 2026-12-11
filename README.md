@@ -1,6 +1,6 @@
 # Taboom - Tabs Manager - Chrome & Firefox Extension
 
-[Install](#installation) · [Support](#buy-me-pizzacoffeetea) · [Features](#features) · [Privacy](#privacy-first) · [Permissions](#permissions) · [Screenshots](#screenshots) · [Docs](#documentation) · [Licence](#licence)
+[Install](#installation) · [Support](#buy-me-pizzacoffeetea) · [Features](docs/FEATURES.md) · [Privacy](#privacy-first) · [Permissions](#permissions) · [Screenshots](#screenshots) · [Docs](#documentation) · [Licence](#licence)
 
 Search, protect, and snooze inactive tabs — in Chrome and in Firefox.
 
