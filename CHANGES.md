@@ -1,5 +1,21 @@
 # CHANGES
 
+## v1.1.3 — 2026-12-13
+
+### Summary
+Search tokens with suggestions, remembered searches, faster search typing in long lists, and the navigation history dropdown out of experimental
+
+### New Features
+- Remember previous searches — inline completion, a keyboard list with a show/hide button and a limit in Settings (499a007)
+- Add search tokens — state filters with suggestions (0245f7e)
+
+### Performance
+- Buffer search typing in long lists (91d06d8)
+
+### Other
+- Navigation history dropdown button is not experimental feature anymore (b12141e)
+- Update README features link (bcb2a03)
+
 ## v1.1.2 — 2026-12-06
 
 ### Summary

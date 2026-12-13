@@ -20,9 +20,13 @@ export interface ReleaseHighlight {
 export const GROUP_HIGHLIGHTS: boolean = false;
 
 // the releases that have lines to show in Settings → Changes
-export const VISIBLE_HIGHLIGHTS_RELEASES: readonly string[] = ["1.1.2", "1.1.1", "1.1.0"];
+export const VISIBLE_HIGHLIGHTS_RELEASES: readonly string[] = ["1.1.3", "1.1.2", "1.1.1"];
 
 export const RELEASE_HIGHLIGHTS: Readonly<Record<string, readonly ReleaseHighlight[]>> = {
+  "1.1.3": [
+    { key: "search-tokens", text: "Filter from the search box" },
+    { key: "search-history", text: "Previous searches, one key away" },
+  ],
   "1.1.2": [
     { key: "park-tab", text: "Park a tab" },
     { key: "toolbar-icon", text: "Choose the toolbar icon color" },
@@ -48,10 +52,12 @@ export const RELEASE_HIGHLIGHTS: Readonly<Record<string, readonly ReleaseHighlig
 // Not shown in Settings today. When a release with features of its own follows, the previous
 // one's lines are FOLDED in here — fewer, broader lines, or an existing line its scenes join
 // (1.1.0's seven became three new lines plus "Settings" and "Custom tags"; 1.1.1's three came
-// over as they were) — and stay in
+// over as they were, and so did 1.1.2's two) — and stay in
 // RELEASE_HIGHLIGHTS as they were: one is the history per release, the other the running list
 // of what the extension does. A line filmed in several scenes sits where its first scene plays.
 export const EVERYTHING_ELSE: readonly ReleaseHighlight[] = [
+  { key: "park-tab", text: "Park a tab" },
+  { key: "toolbar-icon", text: "Choose the toolbar icon color" },
   { key: "tab-names", text: "Custom Tab Names" },
   { key: "temporary-domain", text: "Temporary and per-domain rules" },
   { key: "settings", text: "Settings" },

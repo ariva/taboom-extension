@@ -1,4 +1,4 @@
-import { everythingElseText, highlightText } from "../../src/app/release-highlights.ts";
+import { everythingElseText } from "../../src/app/release-highlights.ts";
 import type { Scene } from "./index.ts";
 
 const popover = (stage: Parameters<Scene["run"]>[0]) => stage.panel.locator("#windows-pop");
@@ -84,7 +84,7 @@ export const parkTab: Scene = {
   id: "park-tab",
   settings: "#page-title",
   title: "Park a tab",
-  feature: highlightText("1.1.2", "park-tab"),
+  feature: everythingElseText("park-tab"),
   newIn: "1.1.2",
   covers: /park tab/i,
   async run(stage) {

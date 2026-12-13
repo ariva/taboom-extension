@@ -39,6 +39,8 @@ export interface Scene {
 // the "new in this release" scenes play first, then the tour of everything else; the outro
 // (no newIn, ever) stays last through the reordering
 export const SCENES: Scene[] = [
+  searchTokens,
+  searchHistory,
   parkTab,
   toolbarIcon,
   tabNames,
@@ -57,8 +59,6 @@ export const SCENES: Scene[] = [
   parked,
   tour,
   search,
-  searchTokens,
-  searchHistory,
   searchBuffer,
   filters,
   windows,

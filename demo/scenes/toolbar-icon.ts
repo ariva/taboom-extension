@@ -1,4 +1,4 @@
-import { highlightText } from "../../src/app/release-highlights.ts";
+import { everythingElseText } from "../../src/app/release-highlights.ts";
 import type { Scene } from "./index.ts";
 
 // The toolbar icon color, picked in Settings → Customizations. The film shows no browser
@@ -9,7 +9,7 @@ export const toolbarIcon: Scene = {
   id: "toolbar-icon",
   settings: "#toolbarIcon",
   title: "Choose the toolbar icon color",
-  feature: highlightText("1.1.2", "toolbar-icon"),
+  feature: everythingElseText("toolbar-icon"),
   newIn: "1.1.2",
   covers: /toolbar's icon/i,
   async run(stage) {

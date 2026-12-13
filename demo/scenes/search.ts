@@ -1,4 +1,4 @@
-import { everythingElseText } from "../../src/app/release-highlights.ts";
+import { everythingElseText, highlightText } from "../../src/app/release-highlights.ts";
 import type { Scene } from "./index.ts";
 
 export const search: Scene = {
@@ -34,7 +34,8 @@ export const searchTokens: Scene = {
   id: "search-tokens",
   settings: "#experimental_fuzzySearch",
   title: "Filter from the search box",
-  feature: everythingElseText("search-filters"),
+  feature: highlightText("1.1.3", "search-tokens"),
+  newIn: "1.1.3",
   covers: /search tokens?|:state|suggestion list/i,
   async run(stage) {
     const box = stage.panel.locator("#search");
@@ -83,7 +84,8 @@ export const searchHistory: Scene = {
   id: "search-history",
   settings: "#searchHistoryLimit",
   title: "Previous searches, one key away",
-  feature: everythingElseText("search-filters"),
+  feature: highlightText("1.1.3", "search-history"),
+  newIn: "1.1.3",
   covers: /search history|previous searches|remember(s|ed)? (the )?(last )?searches/i,
   async run(stage) {
     const box = stage.panel.locator("#search");
@@ -112,7 +114,16 @@ export const searchHistory: Scene = {
     await stage.pause(1200);
     stage.check((await listed()) >= 2, "search-history: a click on the empty box did not list the searches");
     await stage.still("search-history-list");
-    await stage.press("Escape");
+    // forgotten again: a remembered search opens this list on the next scene's click into the box,
+    // and its arrows then walk the list, not the rows (duplicate-tab copied the panel's own tab)
+    await stage.caption("Forget all searches empties the list", 800);
+    await stage.click(stage.panel.locator("#search-history-pop .history-clear"));
+    await stage.pause(900);
+    const kept = await stage.worker.evaluate(async () => {
+      const { searchHistory } = await chrome.storage.local.get("searchHistory");
+      return Array.isArray(searchHistory) ? searchHistory.length : 0;
+    });
+    stage.check(kept === 0, `search-history: ${kept} searches are still remembered after Forget all`);
     await stage.caption("Settings sets how many are kept — 0 remembers nothing", 1400);
     await stage.caption("", 300);
   },
@@ -133,7 +144,7 @@ export const searchBuffer: Scene = {
     const whole = await rows();
     await stage.caption("Hundreds of tabs: one letter is not searched — the box says which key does", 800);
     await stage.click(box);
-    await stage.press("Escape"); // the click on the empty box listed the previous searches
+    await stage.press("Escape"); // a search some scene left remembered: the click on the empty box lists it
     await stage.type("r");
     await stage.pause(1300);
     stage.check((await hinted()) && (await rows()) === whole, "search-buffer: one letter was searched, or no hint");

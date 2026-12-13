@@ -1,6 +1,6 @@
 # Taboom - Tabs Manager - Features
 
-A picture per feature, in the order the [demo](https://www.youtube.com/watch?v=BqvDx4-nas0) shows them.
+A picture per feature, in the order the [demo](https://www.youtube.com/watch?v=5ETE-1TMeSQ) shows them.
 
 ## The side panel
 
