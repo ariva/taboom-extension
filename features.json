@@ -6,7 +6,7 @@
   "NAVIGATION_TRADITIONAL_STACK": { "enabled": true },
   "NAVIGATION_COMPACT_STACK": { "enabled": true },
   "OPTIONS_NAVIGATION_STACK": { "enabled": true },
-  "NAVIGATION_DROPDOWN": { "enabled": false, "experimental": true },
+  "NAVIGATION_DROPDOWN": { "enabled": true, "experimental": false },
   "SIDEBAR_KEYBOARD_NAVIGATION": { "enabled": true },
   "WINDOW_GROUP_SELECT": { "enabled": true },
   "WINDOW_NAMES": { "enabled": true, "experimental": false },
